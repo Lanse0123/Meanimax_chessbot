@@ -97,6 +97,19 @@ public final class MoveContext {
         int oldY = piece.getPosY();
 
         Piece captured = getPieceAt(newX, newY, piece);
+
+        // En passant sucks
+        if (captured == null && piece.getType() == PieceType.PAWN && oldX != newX && oldY != newY) {
+            int enPassantRow = piece.getTeam() ? 4 : 3;
+
+            if (oldY == enPassantRow) {
+                Piece candidate = getPieceAt(newX, oldY, null);
+                if (candidate != null && candidate.getType() == PieceType.PAWN && candidate.getTeam() != piece.getTeam() && MoveHistory.wasLastMovePawnDoubleAdvance(candidate.getPosX(), candidate.getPosY(), candidate.getTeam())) {
+                    captured = candidate;
+                }
+            }
+        }
+
         int capturedX = captured == null ? -1 : captured.getPosX();
         int capturedY = captured == null ? -1 : captured.getPosY();
         int capturedIndex = captured == null ? -1 : pieces.indexOf(captured);
@@ -157,5 +170,15 @@ public final class MoveContext {
             pieces.add(undo.capturedPieceIndex(), captured);
             occupancy[undo.capturedX()][undo.capturedY()] = captured;
         }
+    }
+
+    public Piece findKing(boolean team) {
+        for (Piece piece : pieces) {
+            if (piece.getType() == PieceType.KING && piece.getTeam() == team) {
+                return piece;
+            }
+        }
+
+        return null;
     }
 }

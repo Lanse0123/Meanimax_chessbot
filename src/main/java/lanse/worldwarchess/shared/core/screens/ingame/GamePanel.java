@@ -6,6 +6,7 @@ import lanse.worldwarchess.shared.core.piece.Piece;
 import lanse.worldwarchess.shared.core.piece.marker.Marker;
 import lanse.worldwarchess.shared.core.piece.move.LegalMoveDetector;
 import lanse.worldwarchess.shared.core.piece.move.LegalMoveDrawer;
+import lanse.worldwarchess.shared.core.piece.move.MoveContext;
 import lanse.worldwarchess.shared.core.piece.move.MoveExecutor;
 import lanse.worldwarchess.shared.core.screens.background.Background;
 import lanse.worldwarchess.shared.core.sound.SoundManager;
@@ -60,7 +61,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
 
     public void recalculateLegalMoves() {
         if (selectedPiece != null) {
-            legalMoves = LegalMoveDetector.getLegalMoves(selectedPiece);
+            legalMoves = LegalMoveDetector.getLegalMoves(selectedPiece, MoveContext.contextify(WorldMap.getBoard()));
         }
     }
 

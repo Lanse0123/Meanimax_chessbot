@@ -34,14 +34,61 @@ public class LegalMoveDetector {
             {1, -2},  {1, 2}
     };
 
-    public static List<Coordinate> getLegalMoves(Piece piece) {
-        return getLegalMoves(piece, MoveContext.contextify(WorldMap.board));
+    public static List<Coordinate> getLegalMoves(Piece piece, MoveContext context) {
+        List<Coordinate> pseudoLegalMoves = getPseudoLegalMoves(piece, context);
+        List<Coordinate> legalMoves = new ArrayList<>(pseudoLegalMoves.size());
+
+        Piece king = piece.getType() == PieceType.KING ? piece : context.findKing(piece.getTeam());
+
+        if (king == null) {
+            return legalMoves;
+        }
+
+        boolean isKing = piece.getType() == PieceType.KING;
+        int oldX = piece.getPosX();
+        int oldY = piece.getPosY();
+
+        for (Coordinate move : pseudoLegalMoves) {
+            int newX = move.x();
+            int newY = move.y();
+
+            if (isKing && Math.abs(newX - oldX) == 2) {
+                if (isKingInCheck(king, context)) {
+                    continue;
+                }
+
+                int intermediateX = oldX + Integer.signum(newX - oldX);
+
+                MoveContext.TemporaryMove intermediate = context.makeMove(piece, intermediateX, oldY);
+
+                boolean attacked = isKingInCheck(king, context);
+
+                context.undoMove(intermediate);
+
+                if (attacked) {
+                    continue;
+                }
+            }
+
+            MoveContext.TemporaryMove undo = context.makeMove(piece, newX, newY);
+
+            boolean attacked = isKingInCheck(king, context);
+
+            context.undoMove(undo);
+
+            if (!attacked) {
+                legalMoves.add(move);
+            }
+        }
+
+        return legalMoves;
     }
 
-    public static List<Coordinate> getLegalMoves(Piece piece, MoveContext context) {
-        //TODO - if king is in check, limit the moves and castling moves to just king moves out of check.
-        //Maybe I need a function for getAllLegalMoves
+    public static List<Coordinate> getPseudoLegalMoves(Piece piece) {
+        return getPseudoLegalMoves(piece, MoveContext.contextify(WorldMap.board));
+    }
 
+    public static List<Coordinate> getPseudoLegalMoves(Piece piece, MoveContext context) {
         return switch (piece.getType()) {
             case PAWN -> getPawnMoves(piece, context);
             case KNIGHT -> getKnightMoves(piece, context);
@@ -239,5 +286,79 @@ public class LegalMoveDetector {
 
         Piece other = context.getPieceAt(newX, newY, piece);
         return other != null && other != piece && !other.getTeam() == piece.getTeam();
+    }
+
+    public static boolean isKingInCheck(Piece king, MoveContext context) {
+        return isSquareAttacked(king.getPosX(), king.getPosY(), !king.getTeam(), context);
+    }
+
+    public static boolean isSquareAttacked(int x, int y, boolean attackingTeam, MoveContext context) {
+        int pawnDir = attackingTeam ? -1 : 1;
+        int pawnY = y - pawnDir;
+
+        // random x check to prevent crash
+        if (pawnY >= 0 && pawnY < 8 && x > 0 && x < 7) {
+            Piece piece1 = context.getPieceAt(x - 1, pawnY, null);
+            Piece piece2 = context.getPieceAt(x + 1, pawnY, null);
+            if (piece1 != null && piece1.getTeam() == attackingTeam && piece1.getType() == PieceType.PAWN) return true;
+            if (piece2 != null && piece2.getTeam() == attackingTeam && piece2.getType() == PieceType.PAWN) return true;
+        }
+
+        for (int[] offset : KNIGHT_OFFSETS) {
+            int nx = x + offset[0];
+            int ny = y + offset[1];
+            if (nx < 0 || ny < 0 || nx >= 8 || ny >= 8) continue;
+
+            Piece piece = context.getPieceAt(nx, ny, null);
+
+            if (piece != null && piece.getTeam() == attackingTeam && piece.getType() == PieceType.KNIGHT) return true;
+        }
+
+        for (int[] offset : KING_OFFSETS) {
+            int nx = x + offset[0];
+            int ny = y + offset[1];
+            if (nx < 0 || ny < 0 || nx >= 8 || ny >= 8) continue;
+
+            Piece p = context.getPieceAt(nx, ny, null);
+
+            if (p != null && p.getTeam() == attackingTeam && p.getType() == PieceType.KING) return true;
+        }
+
+        for (int i = 0; i < rookDirections.length; i += 2) {
+            if (isAttackedBySlidingPiece(x, y, attackingTeam, context, rookDirections[i], rookDirections[i + 1], PieceType.ROOK)) {
+                return true;
+            }
+        }
+
+        for (int i = 0; i < bishopDirections.length; i += 2) {
+            if (isAttackedBySlidingPiece(x, y, attackingTeam, context, bishopDirections[i], bishopDirections[i + 1], PieceType.BISHOP)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean isAttackedBySlidingPiece(int x, int y, boolean attackingTeam, MoveContext context, int dx, int dy, PieceType sliderType) {
+        int boardSize = context.board().getBoardSize();
+
+        for (int distance = 1; ; distance++) {
+            int nx = x + dx * distance;
+            int ny = y + dy * distance;
+            if (nx < 0 || ny < 0 || nx >= boardSize || ny >= boardSize) return false;
+
+            Piece p = context.getPieceAt(nx, ny, null);
+
+            if (p == null) {
+                continue;
+            }
+
+            if (p.getTeam() == attackingTeam) {
+                PieceType type = p.getType();
+                return type == sliderType || type == PieceType.QUEEN;
+            }
+
+            return false;
+        }
     }
 }
