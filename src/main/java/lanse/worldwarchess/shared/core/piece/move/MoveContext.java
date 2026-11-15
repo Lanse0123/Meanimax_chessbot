@@ -181,4 +181,108 @@ public final class MoveContext {
 
         return null;
     }
+
+
+    public static MoveContext parseFEN(String fen, Board board) {
+        String[] parts = fen.trim().split("\\s+");
+
+        if (parts.length < 4) {
+            throw new IllegalArgumentException("Invalid FEN: " + fen);
+        }
+
+        String position = parts[0];
+        String activeColor = parts[1];
+        String castling = parts[2];
+        String enPassant = parts[3];
+
+        List<Piece> pieces = new ArrayList<>();
+
+        String[] ranks = position.split("/");
+
+        if (ranks.length != 8) {
+            throw new IllegalArgumentException("FEN must contain 8 ranks: " + fen);
+        }
+
+        for (int y = 0; y < 8; y++) {
+            String rank = ranks[y];
+            int x = 0;
+
+            for (int i = 0; i < rank.length(); i++) {
+                char symbol = rank.charAt(i);
+
+                if (Character.isDigit(symbol)) {
+                    x += Character.getNumericValue(symbol);
+                    continue;
+                }
+
+                boolean isWhite = Character.isUpperCase(symbol);
+
+                PieceType type = switch (Character.toLowerCase(symbol)) {
+                    case 'p' -> PieceType.PAWN;
+                    case 'n' -> PieceType.KNIGHT;
+                    case 'b' -> PieceType.BISHOP;
+                    case 'r' -> PieceType.ROOK;
+                    case 'q' -> PieceType.QUEEN;
+                    case 'k' -> PieceType.KING;
+                    default -> throw new IllegalArgumentException("Invalid FEN piece: " + symbol);
+                };
+
+                if (x >= 8) {
+                    throw new IllegalArgumentException("Invalid FEN rank: " + rank);
+                }
+
+                int playerID = isWhite ? 1 : 2;
+
+                Piece piece = new Piece(playerID, type, isWhite, x, y);
+
+                piece.hasMovedEver = switch (type) {
+                    case KING -> isWhite ? !castling.contains("K") && !castling.contains("Q") : !castling.contains("k") && !castling.contains("q");
+
+                    case ROOK -> isWhite ? !(y == 7 && x == 0 && castling.contains("Q")) && !(y == 7 && x == 7 && castling.contains("K"))
+                            : !(y == 0 && x == 0 && castling.contains("q")) && !(y == 0 && x == 7 && castling.contains("k"));
+
+                    case PAWN -> isWhite ? y != 6 : y != 1;
+
+                    default -> true;
+                };
+
+                pieces.add(piece);
+                x++;
+            }
+
+            if (x != 8) {
+                throw new IllegalArgumentException("Invalid FEN rank width: " + rank);
+            }
+        }
+
+        return new MoveContext(board, pieces);
+    }
+
+    public double[] encode() {
+        double[] input = new double[64 * 12];
+
+        for (Piece piece : pieces) {
+            int x = piece.getPosX();
+            int y = piece.getPosY();
+
+            int square = y * 8 + x;
+
+            int pieceIndex = switch (piece.getType()) {
+                case PAWN -> 0;
+                case KNIGHT -> 1;
+                case BISHOP -> 2;
+                case ROOK -> 3;
+                case QUEEN -> 4;
+                case KING -> 5;
+            };
+
+            if (!piece.getTeam()) {
+                pieceIndex += 6;
+            }
+
+            input[square * 12 + pieceIndex] = 1.0;
+        }
+
+        return input;
+    }
 }

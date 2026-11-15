@@ -2,6 +2,7 @@ package lanse.worldwarchess.shared.client.storage;
 
 import dev.dirs.ProjectDirectories;
 import lanse.worldwarchess.shared.central.LogoManager;
+import lanse.worldwarchess.shared.core.Storage;
 import org.json.JSONObject;
 
 import javax.swing.*;
@@ -18,7 +19,7 @@ public class Settings {
 
     //This class stores and queries your settings file. It also loads the settings screen. It can probably be made static.
 
-    private static final Path settingsDir = Path.of(ProjectDirectories.from("dev", "Lanse", "Meanimax").configDir);
+    private static final Path settingsDir = Path.of(Storage.projectDirectories.configDir);
     private static final String SETTINGS_PATH = settingsDir + "/settings.json";
 
     private static int volume;

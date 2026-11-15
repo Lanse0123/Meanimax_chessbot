@@ -10,7 +10,7 @@ import lanse.worldwarchess.shared.core.piece.move.MoveContext;
 import lanse.worldwarchess.shared.core.piece.move.MoveExecutor;
 import lanse.worldwarchess.shared.core.screens.background.Background;
 import lanse.worldwarchess.shared.core.sound.SoundManager;
-import lanse.worldwarchess.shared.core.worldmap.Utils;
+import lanse.worldwarchess.shared.core.utils.Utils;
 import lanse.worldwarchess.shared.core.worldmap.WorldMap;
 import lanse.worldwarchess.shared.core.worldmap.board.Board;
 

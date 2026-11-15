@@ -3,6 +3,7 @@ package lanse.worldwarchess.shared.server;
 import lanse.worldwarchess.shared.central.CentralTick;
 import lanse.worldwarchess.shared.central.Main;
 import lanse.worldwarchess.shared.core.Timer;
+import lanse.worldwarchess.shared.core.piece.ai.BigBrain;
 import lanse.worldwarchess.shared.core.piece.ai.NPC;
 import lanse.worldwarchess.shared.core.screens.ingame.GamePanel;
 
@@ -16,6 +17,10 @@ public class StartGame {
         SwingUtilities.invokeLater(() -> {
             frame.getContentPane().removeAll();
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+            if (NPC.selectedEvaluator == NPC.SELECTED_EVALUATOR.LARPFISH){
+                BigBrain.brain = BigBrain.loadBrain();
+            }
 
             Main.gamePanel = new GamePanel();
 
@@ -37,24 +42,33 @@ public class StartGame {
     }
 
     public static void initializeSinglePlayer(JFrame frame) {
-        String[] options = {"Minimax", "Meanimax", "Maximin"};
-
         //TODO - make prettier?
-        String choice = (String) JOptionPane.showInputDialog(frame, "Choose the AI enemy:",
-                "Hello I hope this is a good final project", JOptionPane.QUESTION_MESSAGE, null, options, "Meanimax");
+        String[] searchAlgorithmOptions = {"Minimax", "Meanimax", "Maximin"};
+        String searchAlgorithm = (String) JOptionPane.showInputDialog(frame, "Choose the AI enemy:",
+                "Hello I hope this is a good final project", JOptionPane.QUESTION_MESSAGE, null, searchAlgorithmOptions, "Meanimax");
 
-        if (choice == null) {
+        if (searchAlgorithm == null) {
             return;
         }
 
-        NPC.selectedAI = switch (choice.toLowerCase()) {
+        NPC.selectedAI = switch (searchAlgorithm.toLowerCase()) {
             case "minimax" -> NPC.SELECTED_AI.MINIMAX;
             case "meanimax" -> NPC.SELECTED_AI.MEANIMAX;
             case "maximin" -> NPC.SELECTED_AI.MAXIMIN;
-            default -> throw new IllegalStateException("Unexpected value: " + choice);
+            default -> throw new IllegalStateException("Unexpected value: " + searchAlgorithm);
         };
 
-        System.out.println("Starting Single Player Mode with " + choice + ".");
+        String[] evaluatorOptions = {"Larpfish", "Hardcoded"};
+        String evaluator = (String) JOptionPane.showInputDialog(frame, "Choose the evaluator:",
+                "Hello I hope this is a good final project", JOptionPane.QUESTION_MESSAGE, null, evaluatorOptions, "Larpfish");
+
+        NPC.selectedEvaluator = switch (evaluator.toLowerCase()) {
+            case "larpfish" -> NPC.SELECTED_EVALUATOR.LARPFISH;
+            case "hardcoded" -> NPC.SELECTED_EVALUATOR.HARDCODED;
+            default -> throw new IllegalStateException("Unexpected value: " + evaluator);
+        };
+
+        System.out.println("Starting Single Player Mode with " + searchAlgorithm + " search and " + evaluator + " evaluation.");
 
         StartGame.startGame(frame);
     }

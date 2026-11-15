@@ -3,6 +3,7 @@ package lanse.worldwarchess.shared.core.screens.pregame;
 
 import lanse.worldwarchess.shared.central.LogoManager;
 import lanse.worldwarchess.shared.client.storage.Settings;
+import lanse.worldwarchess.shared.core.piece.ai.AiTrainingManager;
 import lanse.worldwarchess.shared.core.screens.history.HistoryMenu;
 import lanse.worldwarchess.shared.server.StartGame;
 
@@ -10,9 +11,6 @@ import javax.swing.*;
 import java.awt.*;
 
 public class MainMenu extends JFrame {
-
-    private JPanel root;
-    private JPanel mainMenu;
 
     public static MainMenu instance;
 
@@ -35,10 +33,10 @@ public class MainMenu extends JFrame {
         getContentPane().removeAll();
 
         // Root panel, replacing JavaFX StackPane.
-        root = new JPanel(new CardLayout());
+        JPanel root = new JPanel(new CardLayout());
         root.setBackground(Color.BLACK);
 
-        mainMenu = new JPanel();
+        JPanel mainMenu = new JPanel();
         mainMenu.setLayout(new BoxLayout(mainMenu, BoxLayout.Y_AXIS));
         mainMenu.setOpaque(false);
         mainMenu.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -47,6 +45,7 @@ public class MainMenu extends JFrame {
         JButton playButton = new JButton("Play");
         JButton historyButton = new JButton("Game Review");
         JButton settingsButton = new JButton("Settings");
+        JButton aiTrainingButton = new JButton("AiTraining");
         JButton quitButton = new JButton("Quit");
 
         mainMenu.add(playButton);
@@ -54,6 +53,8 @@ public class MainMenu extends JFrame {
         mainMenu.add(historyButton);
         mainMenu.add(Box.createVerticalStrut(12));
         mainMenu.add(settingsButton);
+        mainMenu.add(Box.createVerticalStrut(12));
+        mainMenu.add(aiTrainingButton);
         mainMenu.add(Box.createVerticalStrut(12));
         mainMenu.add(quitButton);
 
@@ -71,9 +72,10 @@ public class MainMenu extends JFrame {
 
         playButton.addActionListener(_ -> StartGame.initializeSinglePlayer(this));
 
-        historyButton.addActionListener(e -> showHistoryWindow());
-        settingsButton.addActionListener(e -> showSettingsWindow());
-        quitButton.addActionListener(e -> quitGame());
+        historyButton.addActionListener(_ -> showHistoryWindow());
+        settingsButton.addActionListener(_ -> showSettingsWindow());
+        aiTrainingButton.addActionListener(_ -> startAiTraining());
+        quitButton.addActionListener(_ -> quitGame());
 
         setVisible(true);
         root.revalidate();
@@ -86,6 +88,10 @@ public class MainMenu extends JFrame {
 
     private void showSettingsWindow() {
         Settings.showSettingsWindow();
+    }
+
+    private void startAiTraining() {
+        AiTrainingManager.train();
     }
 
     private void quitGame() {

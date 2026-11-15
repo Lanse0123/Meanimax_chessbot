@@ -1,7 +1,8 @@
-package lanse.worldwarchess.shared.core.worldmap;
+package lanse.worldwarchess.shared.core.utils;
 
 import lanse.worldwarchess.shared.core.piece.Piece;
 import lanse.worldwarchess.shared.core.piece.move.LegalMoveDetector;
+import lanse.worldwarchess.shared.core.worldmap.WorldMap;
 import lanse.worldwarchess.shared.core.worldmap.board.Board;
 
 import java.awt.*;

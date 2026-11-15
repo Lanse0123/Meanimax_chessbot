@@ -26,7 +26,13 @@ public class NPC {
         MAXIMIN
     }
 
+    public enum SELECTED_EVALUATOR {
+        LARPFISH,
+        HARDCODED
+    }
+
     public static SELECTED_AI selectedAI = SELECTED_AI.MEANIMAX;
+    public static SELECTED_EVALUATOR selectedEvaluator = SELECTED_EVALUATOR.LARPFISH;
 
     public record SearchResult(Piece piece, LegalMoveDetector.Coordinate move, double score, int depth) {}
     private record RootMove(Piece livePiece, int pieceIndex, LegalMoveDetector.Coordinate move) {}
@@ -65,7 +71,7 @@ public class NPC {
         }
     }
 
-    public static SearchResult findBestMove(Board board, boolean team, NPC.SELECTED_AI ai, long timeLimitMillis) {
+    public static SearchResult findBestMove(Board board, boolean team, SELECTED_AI ai, long timeLimitMillis) {
         MoveContext liveContext = MoveContext.contextify(board);
         MoveContext root = copyContext(liveContext);
 
@@ -131,7 +137,7 @@ public class NPC {
                         iterationBest = new SearchResult(rootMove.livePiece(), rootMove.move(), score, depth);
                     }
 
-                    if (ai != NPC.SELECTED_AI.MAXIMIN) {
+                    if (ai != SELECTED_AI.MAXIMIN) {
                         alpha = Math.max(alpha, score);
                     } else {
                         beta = Math.min(beta, score);
@@ -318,8 +324,36 @@ public class NPC {
         moves.addAll(quietMoves);
     }
 
+    public static double evaluateUsingLarpfish(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
+        double[] inputs = context.encode();
+
+        double evaluation = toCentipawns(BigBrain.brain.compute(inputs)[0]);
+
+        double score = rootTeam ? evaluation : -evaluation;
+
+        return switch (ai) {
+            case MINIMAX, MAXIMIN -> score;
+            case MEANIMAX -> {
+                double balancedScore = -Math.abs(score);
+
+                if (score < 0.0) {
+                    balancedScore += score * 10.0;
+                }
+
+                yield balancedScore;
+            }
+        };
+    }
+
+    public static double evaluate(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
+        return switch (selectedEvaluator){
+            case LARPFISH -> evaluateUsingLarpfish(context, rootTeam, opponentTeam, ai);
+            case HARDCODED -> evaluateUsingHardcoded(context, rootTeam, opponentTeam, ai);
+        };
+    }
+
     //Positive scores favor the root team, negative scores favor its opponent.
-    public static double evaluate(MoveContext context, boolean rootTeam, boolean opponentTeam, NPC.SELECTED_AI ai) {
+    public static double evaluateUsingHardcoded(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
         List<Piece> pieces = context.pieces();
 
         double material = 0.0;
@@ -444,8 +478,8 @@ public class NPC {
         return Math.min(x, 7 - x) + Math.min(y, 7 - y);
     }
 
-    private static boolean isBetter(double candidate, double current, NPC.SELECTED_AI ai) {
-        return ai == NPC.SELECTED_AI.MAXIMIN ? candidate < current : candidate > current;
+    private static boolean isBetter(double candidate, double current, SELECTED_AI ai) {
+        return ai == SELECTED_AI.MAXIMIN ? candidate < current : candidate > current;
     }
 
     private static void checkTime() {
@@ -458,5 +492,11 @@ public class NPC {
         if ((time & 255) == 0 && System.nanoTime() >= jobDeadline) {
             throw new SearchTimeout();
         }
+    }
+
+    // idk why standard is centipawns, they are so weird tbh
+    public static double toCentipawns(double evaluation) {
+        evaluation = Math.clamp(evaluation, -0.999999, 0.999999);
+        return 400.0 * 0.5 * Math.log((1.0 + evaluation) / (1.0 - evaluation));
     }
 }

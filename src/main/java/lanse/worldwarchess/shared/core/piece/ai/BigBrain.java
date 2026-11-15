@@ -20,29 +20,31 @@ import java.util.logging.Logger;
  * given a fitness function to grade them. This will be responsible for training, storing, loading, and running Larpfish. **/
 public class BigBrain {
 
+    public static BigBrain brain;
+
     public final int inputSize;
-    private final int outputSize = 5;
+    private final int outputSize = 1;
+
+    private static final String currentBrainName = "larpfish.brain";
 
     private final Random random = new Random();
 
     private final List<Integer> hiddenLayers = new ArrayList<>();
     private final List<double[][]> layers = new ArrayList<>();
 
-    public BigBrain(int inputSize) {
-        this.inputSize = inputSize;
+    public BigBrain() {
+        this.inputSize = 768; //TODO - make better
 
-        int depth = random.nextInt(3) + 1;
-
-        for (int i = 0; i < depth; i++) {
-            hiddenLayers.add(random.nextInt(6) + 3);
-        }
+        hiddenLayers.add(256);
+        hiddenLayers.add(128);
+        hiddenLayers.add(64);
+        hiddenLayers.add(32);
 
         rebuildLayers();
     }
 
     public BigBrain(List<Integer> hiddenLayers, List<double[][]> layers, int inputSize) {
         this.inputSize = inputSize;
-
         this.hiddenLayers.addAll(hiddenLayers);
 
         for (double[][] m : layers) {
@@ -66,7 +68,6 @@ public class BigBrain {
         int prev = inputSize;
 
         for (int hidden : hiddenLayers) {
-
             double[][] m = new double[prev][hidden];
             randomize(m);
 
@@ -89,54 +90,112 @@ public class BigBrain {
         }
     }
 
-    public void mutate() {
-        double strength = 0.05 + random.nextDouble() * 0.1;
+    //TODO - document this and like everything else. I apparently dont leave enough comments when coding at midnight
+    public void train(double[] input, double target, double learningRate) {
+        int depth = layers.size();
 
-        for (double[][] layer : layers) {
-            mutateMatrix(layer, strength);
+        double[][] activations = new double[depth + 1][];
+        activations[0] = input;
+
+        // Forward pass
+        for (int l = 0; l < depth; l++) {
+            double[][] weights = layers.get(l);
+            double[] previous = activations[l];
+            double[] next = new double[weights[0].length];
+
+            for (int j = 0; j < next.length; j++) {
+                double sum = 0.0;
+
+                for (int i = 0; i < previous.length; i++) {
+                    sum += previous[i] * weights[i][j];
+                }
+
+                next[j] = Math.tanh(sum);
+            }
+
+            activations[l + 1] = next;
         }
 
-        if (random.nextDouble() < 0.01) {
-            mutateHiddenSize();
-        }
-    }
+        // Output delta
+        double output = activations[depth][0];
+        double[] delta = {(output - target) * (1.0 - output * output)};
 
-    private void mutateMatrix(double[][] m, double strength) {
-        for (int i = 0; i < m.length; i++) {
-            for (int j = 0; j < m[i].length; j++) {
+        // Backpropagate
+        for (int l = depth - 1; l >= 0; l--) {
+            double[][] weights = layers.get(l);
+            double[] previous = activations[l];
 
-                if (random.nextDouble() < 0.25) {
-                    if (random.nextDouble() < 0.05) {
-                        m[i][j] += random.nextGaussian() * strength * 5.0;
-                    } else {
-                        m[i][j] += random.nextGaussian() * strength;
-                    }
+            double[] nextDelta = new double[weights.length];
+
+            for (int i = 0; i < weights.length; i++) {
+                double propagated = 0.0;
+
+                for (int j = 0; j < delta.length; j++) {
+                    propagated += weights[i][j] * delta[j];
+                }
+
+                nextDelta[i] = propagated * (1.0 - previous[i] * previous[i]);
+            }
+
+            // Update weights
+            for (int i = 0; i < weights.length; i++) {
+                for (int j = 0; j < weights[i].length; j++) {
+                    weights[i][j] -= learningRate * previous[i] * delta[j];
                 }
             }
+
+            delta = nextDelta;
         }
     }
 
-    private void mutateHiddenSize() {
-        if (random.nextBoolean()) {
-            if (random.nextBoolean() && hiddenLayers.size() < 5) {
-                hiddenLayers.add(random.nextInt(hiddenLayers.size() + 1), random.nextInt(10) + 3);
-            } else if (hiddenLayers.size() > 1) {
-                hiddenLayers.remove(random.nextInt(hiddenLayers.size()));
-            }
-        }
-
-        int idx = random.nextInt(hiddenLayers.size());
-
-        int size = hiddenLayers.get(idx);
-
-        size += random.nextBoolean() ? 1 : -1;
-
-        size = Math.clamp(size, 3, 64);
-
-        hiddenLayers.set(idx, size);
-
-        rebuildLayers();
-    }
+//    public void mutate() {
+//        double strength = 0.05 + random.nextDouble() * 0.1;
+//
+//        for (double[][] layer : layers) {
+//            mutateMatrix(layer, strength);
+//        }
+//
+//        if (random.nextDouble() < 0.01) {
+//            mutateHiddenSize();
+//        }
+//    }
+//
+//    private void mutateMatrix(double[][] m, double strength) {
+//        for (int i = 0; i < m.length; i++) {
+//            for (int j = 0; j < m[i].length; j++) {
+//
+//                if (random.nextDouble() < 0.25) {
+//                    if (random.nextDouble() < 0.05) {
+//                        m[i][j] += random.nextGaussian() * strength * 5.0;
+//                    } else {
+//                        m[i][j] += random.nextGaussian() * strength;
+//                    }
+//                }
+//            }
+//        }
+//    }
+//
+//    private void mutateHiddenSize() {
+//        if (random.nextBoolean()) {
+//            if (random.nextBoolean() && hiddenLayers.size() < 5) {
+//                hiddenLayers.add(random.nextInt(hiddenLayers.size() + 1), random.nextInt(10) + 3);
+//            } else if (hiddenLayers.size() > 1) {
+//                hiddenLayers.remove(random.nextInt(hiddenLayers.size()));
+//            }
+//        }
+//
+//        int idx = random.nextInt(hiddenLayers.size());
+//
+//        int size = hiddenLayers.get(idx);
+//
+//        size += random.nextBoolean() ? 1 : -1;
+//
+//        size = Math.clamp(size, 3, 64);
+//
+//        hiddenLayers.set(idx, size);
+//
+//        rebuildLayers();
+//    }
 
     public double[] compute(double[] input) {
         double[] activations = input;
@@ -165,16 +224,51 @@ public class BigBrain {
         return activations;
     }
 
-    public void saveBrain(String name) {
+    public static BigBrain loadBrain() {
+        Path file = brainDir().resolve(currentBrainName);
+
+        try (BufferedReader reader = Files.newBufferedReader(file)) {
+            String[] header = reader.readLine().trim().split("\\s+");
+            int inputSize = Integer.parseInt(header[0]);
+
+            reader.readLine(); // Hidden layer count
+
+            String[] hiddenParts = reader.readLine().trim().split("\\s+");
+            List<Integer> hidden = new ArrayList<>();
+
+            for (String s : hiddenParts) {
+                if (!s.isBlank()) {
+                    hidden.add(Integer.parseInt(s));
+                }
+            }
+
+            int layerCount = Integer.parseInt(reader.readLine().trim());
+
+            List<double[][]> layers = new ArrayList<>();
+
+            for (int i = 0; i < layerCount; i++) {
+                layers.add(readMatrix(reader));
+            }
+
+            return new BigBrain(hidden, layers, inputSize);
+
+        } catch (Exception e) {
+            Logger.getGlobal().log(Level.INFO, "Error loading brain, using default", e);
+            BigBrain brain = new BigBrain();
+            brain.saveBrain();
+            return brain;
+        }
+    }
+
+    public void saveBrain() {
         try {
             Path dir = brainDir();
 
             Files.createDirectories(dir);
 
-            Path file = dir.resolve(name + ".brain");
+            Path file = dir.resolve(currentBrainName);
 
             try (BufferedWriter w = Files.newBufferedWriter(file)) {
-
                 w.write(inputSize + " " + outputSize);
                 w.newLine();
 
@@ -200,52 +294,6 @@ public class BigBrain {
         }
     }
 
-    private void writeMatrix(BufferedWriter writer, double[][] m) throws IOException {
-        writer.write(m.length + " " + m[0].length);
-        writer.newLine();
-
-        for (double[] row : m) {
-            for (double v : row) {
-                writer.write(v + " ");
-            }
-            writer.newLine();
-        }
-    }
-
-    public static BigBrain loadBrain(Path file) {
-        try (BufferedReader r = Files.newBufferedReader(file)) {
-            String[] header = r.readLine().split(" ");
-
-            int inputSize = Integer.parseInt(header[0]);
-
-            r.readLine();
-
-            String[] hiddenParts = r.readLine().split(" ");
-
-            List<Integer> hidden = new ArrayList<>();
-
-            for (String s : hiddenParts) {
-                if (!s.isBlank()) {
-                    hidden.add(Integer.parseInt(s));
-                }
-            }
-
-            int layerCount = Integer.parseInt(r.readLine());
-
-            List<double[][]> layers = new ArrayList<>();
-
-            for (int i = 0; i < layerCount; i++) {
-                layers.add(readMatrix(r));
-            }
-
-            return new BigBrain(hidden, layers, inputSize);
-
-        } catch (IOException e) {
-            Logger.getGlobal().log(Level.INFO, "Error loading brain: using default", e);
-            return new BigBrain(5);
-        }
-    }
-
     private static double[][] readMatrix(BufferedReader r) throws IOException {
         String[] dims = r.readLine().split(" ");
 
@@ -264,6 +312,18 @@ public class BigBrain {
         }
 
         return m;
+    }
+
+    private void writeMatrix(BufferedWriter writer, double[][] m) throws IOException {
+        writer.write(m.length + " " + m[0].length);
+        writer.newLine();
+
+        for (double[] row : m) {
+            for (double v : row) {
+                writer.write(v + " ");
+            }
+            writer.newLine();
+        }
     }
 
     public static Path brainDir() {

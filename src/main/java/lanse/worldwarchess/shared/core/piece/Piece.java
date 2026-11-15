@@ -3,7 +3,7 @@ package lanse.worldwarchess.shared.core.piece;
 import lanse.worldwarchess.shared.central.TextureKey;
 import lanse.worldwarchess.shared.core.RenderCache;
 import lanse.worldwarchess.shared.core.piece.move.LegalMoveDetector;
-import lanse.worldwarchess.shared.core.worldmap.Utils;
+import lanse.worldwarchess.shared.core.utils.Utils;
 import lanse.worldwarchess.shared.core.worldmap.WorldMap;
 import lanse.worldwarchess.shared.core.worldmap.board.Board;
 
