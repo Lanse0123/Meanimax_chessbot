@@ -1,4 +1,4 @@
-package lanse.worldwarchess.shared.core;
+package lanse.worldwarchess.shared.core.utils;
 
 import java.io.BufferedReader;
 import java.io.File;

@@ -1,4 +1,4 @@
-package lanse.worldwarchess.shared.core;
+package lanse.worldwarchess.shared.core.utils;
 
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.util.TraceClassVisitor;

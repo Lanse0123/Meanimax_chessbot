@@ -84,10 +84,6 @@ public class LegalMoveDetector {
         return legalMoves;
     }
 
-    public static List<Coordinate> getPseudoLegalMoves(Piece piece) {
-        return getPseudoLegalMoves(piece, MoveContext.contextify(WorldMap.board));
-    }
-
     public static List<Coordinate> getPseudoLegalMoves(Piece piece, MoveContext context) {
         return switch (piece.getType()) {
             case PAWN -> getPawnMoves(piece, context);
@@ -137,8 +133,7 @@ public class LegalMoveDetector {
             }
 
             Piece rightRook = context.getPieceAt(7, y, piece);
-            if (isARookThatCanCastleAtThisExactMomentInTime(rightRook, piece)
-                    && isPathClearForCastling(context, piece.getPosX(), y, 1)) {
+            if (isARookThatCanCastleAtThisExactMomentInTime(rightRook, piece) && isPathClearForCastling(context, piece.getPosX(), y, 1)) {
                 int newX = piece.getPosX() + 2;
                 if (newX >= 0 && newX < context.board().getBoardSize()) {
                     moves.add(new Coordinate(newX, y));
@@ -292,6 +287,7 @@ public class LegalMoveDetector {
         return isSquareAttacked(king.getPosX(), king.getPosY(), !king.getTeam(), context);
     }
 
+    //TODO - this can probably be optimized instead of calculating all this every time...
     public static boolean isSquareAttacked(int x, int y, boolean attackingTeam, MoveContext context) {
         int pawnDir = attackingTeam ? -1 : 1;
         int pawnY = y - pawnDir;

@@ -7,8 +7,6 @@ import dev.dirs.ProjectDirectories;
 import lanse.worldwarchess.shared.core.Timer;
 import lanse.worldwarchess.shared.core.piece.Piece;
 import lanse.worldwarchess.shared.core.piece.PieceType;
-import lanse.worldwarchess.shared.core.worldmap.WorldMap;
-import lanse.worldwarchess.shared.core.worldmap.board.Board;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,16 +38,7 @@ public class MoveHistory {
     public static boolean wasLastMovePawnDoubleAdvance(int x, int y, boolean color) {
         MoveRecord lastMove = getLastMove();
         if (lastMove == null) return false;
-        return lastMove.piece().getType() == PieceType.PAWN
-                && lastMove.piece().getTeam() == color
-                && Math.abs(lastMove.startY() - lastMove.endY()) == 2
-                && lastMove.endX() == x && lastMove.endY() == y;
-    }
-
-    public static boolean hasRookMoved(Board board, int x, int y) {
-        Piece rook = board.getPieceAt(x, y, null, WorldMap.getMainPieces());
-        if (rook == null) return true;
-        return rook.hasMovedEver;
+        return lastMove.piece().getType() == PieceType.PAWN && lastMove.piece().getTeam() == color && Math.abs(lastMove.startY() - lastMove.endY()) == 2 && lastMove.endX() == x && lastMove.endY() == y;
     }
 
     //Somehow optimizes game by loading this class early once...
