@@ -258,6 +258,9 @@ public final class MoveContext {
         return new MoveContext(board, pieces);
     }
 
+    //TODO - make this smarter, it is way too big rn
+    // Instead of being 768 squares with a piece each, we should give it data about how many squares are being attacked,
+    // How many legal moves there are, is king in check, etc
     public double[] encode() {
         double[] input = new double[64 * 12];
 

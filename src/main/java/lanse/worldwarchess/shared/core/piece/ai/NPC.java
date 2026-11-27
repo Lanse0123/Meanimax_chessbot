@@ -26,13 +26,13 @@ public class NPC {
         MAXIMIN
     }
 
-    public enum SELECTED_EVALUATOR {
-        LARPFISH,
-        HARDCODED
-    }
+//    public enum SELECTED_EVALUATOR {
+//        LARPFISH,
+//        HARDCODED
+//    }
 
     public static SELECTED_AI selectedAI = SELECTED_AI.MEANIMAX;
-    public static SELECTED_EVALUATOR selectedEvaluator = SELECTED_EVALUATOR.LARPFISH;
+//    public static SELECTED_EVALUATOR selectedEvaluator = SELECTED_EVALUATOR.LARPFISH;
 
     public record SearchResult(Piece piece, LegalMoveDetector.Coordinate move, double score, int depth) {}
     private record RootMove(Piece livePiece, int pieceIndex, LegalMoveDetector.Coordinate move) {}
@@ -324,32 +324,34 @@ public class NPC {
         moves.addAll(quietMoves);
     }
 
-    public static double evaluateUsingLarpfish(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
-        double[] inputs = context.encode();
-
-        double evaluation = toCentipawns(BigBrain.brain.compute(inputs)[0]);
-
-        double score = rootTeam ? evaluation : -evaluation;
-
-        return switch (ai) {
-            case MINIMAX, MAXIMIN -> score;
-            case MEANIMAX -> {
-                double balancedScore = -Math.abs(score);
-
-                if (score < 0.0) {
-                    balancedScore += score * 10.0;
-                }
-
-                yield balancedScore;
-            }
-        };
-    }
+//    public static double evaluateUsingLarpfish(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
+//        double[] inputs = context.encode();
+//
+//        double evaluation = toCentipawns(BigBrain.brain.compute(inputs)[0]);
+//
+//        double score = rootTeam ? evaluation : -evaluation;
+//
+//        return switch (ai) {
+//            case MINIMAX, MAXIMIN -> score;
+//            case MEANIMAX -> {
+//                double balancedScore = -Math.abs(score);
+//
+//                if (score < 0.0) {
+//                    balancedScore += score * 10.0;
+//                }
+//
+//                yield balancedScore;
+//            }
+//        };
+//    }
 
     public static double evaluate(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
-        return switch (selectedEvaluator){
-            case LARPFISH -> evaluateUsingLarpfish(context, rootTeam, opponentTeam, ai);
-            case HARDCODED -> evaluateUsingHardcoded(context, rootTeam, opponentTeam, ai);
-        };
+//        return switch (selectedEvaluator){
+//            case LARPFISH -> evaluateUsingLarpfish(context, rootTeam, opponentTeam, ai);
+//            case HARDCODED -> evaluateUsingHardcoded(context, rootTeam, opponentTeam, ai);
+//        };
+
+        return evaluateUsingHardcoded(context, rootTeam, opponentTeam, ai);
     }
 
     //Positive scores favor the root team, negative scores favor its opponent.

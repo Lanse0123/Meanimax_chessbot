@@ -45,7 +45,7 @@ public class MainMenu extends JFrame {
         JButton playButton = new JButton("Play");
         JButton historyButton = new JButton("Game Review");
         JButton settingsButton = new JButton("Settings");
-        JButton aiTrainingButton = new JButton("AiTraining");
+//        JButton aiTrainingButton = new JButton("AiTraining");
         JButton quitButton = new JButton("Quit");
 
         mainMenu.add(playButton);
@@ -54,8 +54,8 @@ public class MainMenu extends JFrame {
         mainMenu.add(Box.createVerticalStrut(12));
         mainMenu.add(settingsButton);
         mainMenu.add(Box.createVerticalStrut(12));
-        mainMenu.add(aiTrainingButton);
-        mainMenu.add(Box.createVerticalStrut(12));
+//        mainMenu.add(aiTrainingButton);
+//        mainMenu.add(Box.createVerticalStrut(12));
         mainMenu.add(quitButton);
 
         // Make buttons fill the menu's width.
@@ -74,7 +74,7 @@ public class MainMenu extends JFrame {
 
         historyButton.addActionListener(_ -> showHistoryWindow());
         settingsButton.addActionListener(_ -> showSettingsWindow());
-        aiTrainingButton.addActionListener(_ -> startAiTraining());
+//        aiTrainingButton.addActionListener(_ -> startAiTraining());
         quitButton.addActionListener(_ -> quitGame());
 
         setVisible(true);
@@ -90,9 +90,9 @@ public class MainMenu extends JFrame {
         Settings.showSettingsWindow();
     }
 
-    private void startAiTraining() {
-        AiTrainingManager.train();
-    }
+//    private void startAiTraining() {
+//        AiTrainingManager.train();
+//    }
 
     private void quitGame() {
         System.exit(0);

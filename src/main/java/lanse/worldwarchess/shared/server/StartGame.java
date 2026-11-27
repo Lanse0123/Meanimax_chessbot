@@ -18,9 +18,9 @@ public class StartGame {
             frame.getContentPane().removeAll();
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-            if (NPC.selectedEvaluator == NPC.SELECTED_EVALUATOR.LARPFISH){
-                BigBrain.brain = BigBrain.loadBrain();
-            }
+//            if (NPC.selectedEvaluator == NPC.SELECTED_EVALUATOR.LARPFISH){
+//                BigBrain.brain = BigBrain.loadBrain();
+//            }
 
             Main.gamePanel = new GamePanel();
 
@@ -58,15 +58,17 @@ public class StartGame {
             default -> throw new IllegalStateException("Unexpected value: " + searchAlgorithm);
         };
 
-        String[] evaluatorOptions = {"Larpfish", "Hardcoded"};
-        String evaluator = (String) JOptionPane.showInputDialog(frame, "Choose the evaluator:",
-                "Hello I hope this is a good final project", JOptionPane.QUESTION_MESSAGE, null, evaluatorOptions, "Larpfish");
+//        String[] evaluatorOptions = {"Larpfish", "Hardcoded"};
+//        String evaluator = (String) JOptionPane.showInputDialog(frame, "Choose the evaluator:",
+//                "Hello I hope this is a good final project", JOptionPane.QUESTION_MESSAGE, null, evaluatorOptions, "Larpfish");
+//
+//        NPC.selectedEvaluator = switch (evaluator.toLowerCase()) {
+//            case "larpfish" -> NPC.SELECTED_EVALUATOR.LARPFISH;
+//            case "hardcoded" -> NPC.SELECTED_EVALUATOR.HARDCODED;
+//            default -> throw new IllegalStateException("Unexpected value: " + evaluator);
+//        };
 
-        NPC.selectedEvaluator = switch (evaluator.toLowerCase()) {
-            case "larpfish" -> NPC.SELECTED_EVALUATOR.LARPFISH;
-            case "hardcoded" -> NPC.SELECTED_EVALUATOR.HARDCODED;
-            default -> throw new IllegalStateException("Unexpected value: " + evaluator);
-        };
+        String evaluator = "hardcoded";
 
         System.out.println("Starting Single Player Mode with " + searchAlgorithm + " search and " + evaluator + " evaluation.");
 
