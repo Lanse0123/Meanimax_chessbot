@@ -1,4 +1,3 @@
-
 package lanse.worldwarchess.shared.core.screens.pregame;
 
 import lanse.worldwarchess.shared.central.LogoManager;

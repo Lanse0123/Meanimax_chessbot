@@ -3,7 +3,6 @@ package lanse.worldwarchess.shared.server;
 import lanse.worldwarchess.shared.central.CentralTick;
 import lanse.worldwarchess.shared.central.Main;
 import lanse.worldwarchess.shared.core.Timer;
-import lanse.worldwarchess.shared.core.piece.ai.BigBrain;
 import lanse.worldwarchess.shared.core.piece.ai.NPC;
 import lanse.worldwarchess.shared.core.screens.ingame.GamePanel;
 
@@ -43,7 +42,7 @@ public class StartGame {
 
     public static void initializeSinglePlayer(JFrame frame) {
         //TODO - make prettier?
-        String[] searchAlgorithmOptions = {"Minimax", "Meanimax", "Maximin"};
+        String[] searchAlgorithmOptions = {"Minimax", "Meanimax", "Maximin", "Bogomax"};
         String searchAlgorithm = (String) JOptionPane.showInputDialog(frame, "Choose the AI enemy:",
                 "Hello I hope this is a good final project", JOptionPane.QUESTION_MESSAGE, null, searchAlgorithmOptions, "Meanimax");
 
@@ -55,6 +54,7 @@ public class StartGame {
             case "minimax" -> NPC.SELECTED_AI.MINIMAX;
             case "meanimax" -> NPC.SELECTED_AI.MEANIMAX;
             case "maximin" -> NPC.SELECTED_AI.MAXIMIN;
+            case "bogomax" -> NPC.SELECTED_AI.BOGOMAX;
             default -> throw new IllegalStateException("Unexpected value: " + searchAlgorithm);
         };
 

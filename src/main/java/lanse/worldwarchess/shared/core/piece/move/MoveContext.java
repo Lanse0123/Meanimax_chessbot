@@ -39,7 +39,6 @@ public final class MoveContext {
         for (Piece piece : this.pieces) {
             int x = piece.getPosX();
             int y = piece.getPosY();
-
             occupancy[x][y] = piece;
         }
     }

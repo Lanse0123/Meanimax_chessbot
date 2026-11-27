@@ -13,6 +13,7 @@ import lanse.worldwarchess.shared.core.worldmap.board.Board;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /** Written by Lanse
  * <br><br>
@@ -23,7 +24,8 @@ public class NPC {
     public enum SELECTED_AI {
         MINIMAX,
         MEANIMAX,
-        MAXIMIN
+        MAXIMIN,
+        BOGOMAX
     }
 
 //    public enum SELECTED_EVALUATOR {
@@ -36,6 +38,7 @@ public class NPC {
 
     public record SearchResult(Piece piece, LegalMoveDetector.Coordinate move, double score, int depth) {}
     private record RootMove(Piece livePiece, int pieceIndex, LegalMoveDetector.Coordinate move) {}
+    private record BogoMove(MoveContext context, int pieceIndex, LegalMoveDetector.Coordinate move, boolean teamToMove, RootMove rootMove, int depth) {}
 
     //James likes custom exceptions so I wanted to mess around with one to break out when we hit the bot time limit
     private static final class SearchTimeout extends RuntimeException {
@@ -44,6 +47,7 @@ public class NPC {
         }
     }
 
+    //For the time limit that the NPC has
     private static long jobDeadline;
     private static long time;
 
@@ -108,8 +112,12 @@ public class NPC {
         //spacing
         System.out.println();
 
+        if (selectedAI == SELECTED_AI.BOGOMAX){
+            return findBestMoveWithBogoMax(root, rootMoves, best);
+        }
+
         // Iterative deepening. Start at depth 1, find the best, then search depth 2. Since it keeps in mind the best
-        // Of each depth, it can guess the alpha beta pruning quickly, making it more efficient
+        // Of each depth, it can guess the alpha beta pruning quickly, making it more efficient somehow
         for (int depth = 1; ; depth++) {
             try {
                 checkTime();
@@ -254,7 +262,7 @@ public class NPC {
         double bestScore = standPat;
         List<Piece> pieces = context.pieces();
 
-        //THIS CANT BE AN ENHANCED FOR LOOP BECAUSE CONCURRENTMODIFICATIONEXCEPTION
+        //THIS CANT BE AN ENHANCED FOR LOOP BECAUSE CONCURRENTMODIFICATIONEXCEPTION, IGNORE AUTO SUGGESTER
         for (int i = 0; i < pieces.size(); i++) {
             Piece piece = pieces.get(i);
             if (piece.getTeam() != teamToMove) {
@@ -292,6 +300,68 @@ public class NPC {
         }
 
         return bestScore;
+    }
+
+    //I did not spend much time on bogomax because it is a joke, and it is bad at chess. It has tunnel vision.
+    private static SearchResult findBestMoveWithBogoMax(MoveContext root, List<RootMove> moves, SearchResult best) {
+        Random random = new Random();
+        long movesChecked = 0;
+
+        boolean rootTeam = moves.getFirst().livePiece().getTeam();
+        boolean opponentTeam = !rootTeam;
+
+        List<BogoMove> availableMoves = new ArrayList<>();
+
+        //We convert the original rootmoves into bogomoves because the bogomoves need to remember their past crimes against humanity
+        for (RootMove move : moves) {
+            availableMoves.add(new BogoMove(root, move.pieceIndex(), move.move(), rootTeam, move, 1));
+        }
+
+        while (!availableMoves.isEmpty()) {
+            try {
+                checkTime();
+
+                // Pick a random unexplored move and evaluate that one
+                int index = random.nextInt(availableMoves.size());
+                BogoMove selected = availableMoves.remove(index);
+
+                MoveContext context = copyContext(selected.context());
+                Piece piece = context.pieces().get(selected.pieceIndex());
+
+                context.makeMove(piece, selected.move().x(), selected.move().y());
+                movesChecked++;
+                double score = evaluate(context, rootTeam, opponentTeam, SELECTED_AI.BOGOMAX);
+
+                if (best.depth() == 0 || score > best.score()) {
+                    RootMove rootMove = selected.rootMove();
+                    best = new SearchResult(rootMove.livePiece(), rootMove.move(), score, selected.depth());
+                }
+
+                // Add all legal moves from the new position
+                boolean nextTeam = !selected.teamToMove();
+                List<Piece> pieces = context.pieces();
+
+                for (int i = 0; i < pieces.size(); i++) {
+                    checkTime();
+
+                    Piece nextPiece = pieces.get(i);
+
+                    if (nextPiece.getTeam() != nextTeam) {
+                        continue;
+                    }
+
+                    for (LegalMoveDetector.Coordinate move : LegalMoveDetector.getLegalMoves(nextPiece, context)) {
+                        availableMoves.add(new BogoMove(context, i, move, nextTeam, selected.rootMove(), selected.depth() + 1));
+                    }
+                }
+            } catch (SearchTimeout ignored) {
+                break;
+            }
+        }
+
+        System.out.println("Moves checked with BogoMax: " + movesChecked);
+
+        return best;
     }
 
     private static MoveContext copyContext(MoveContext source) {
@@ -464,7 +534,7 @@ public class NPC {
         double score = material + rootPosition - enemyPosition;
 
         return switch (ai) {
-            case MINIMAX, MAXIMIN -> score;
+            case MINIMAX, MAXIMIN, BOGOMAX -> score;
             case MEANIMAX -> {
                 //Thou shall not lose, only merely draw.
                 double balancedScore = -Math.abs(score);
