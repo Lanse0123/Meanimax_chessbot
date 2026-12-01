@@ -21,6 +21,8 @@ import java.util.Random;
  * and I saw a lot of other ideas but I want this to be my own creation, not a tutorial or something else. **/
 public class NPC {
 
+    private static final int MAX_CAPTURE_CHAIN_SEARCH = 8;
+
     public enum SELECTED_AI {
         MINIMAX,
         MEANIMAX,
@@ -28,13 +30,7 @@ public class NPC {
         BOGOMAX
     }
 
-//    public enum SELECTED_EVALUATOR {
-//        LARPFISH,
-//        HARDCODED
-//    }
-
     public static SELECTED_AI selectedAI = SELECTED_AI.MEANIMAX;
-//    public static SELECTED_EVALUATOR selectedEvaluator = SELECTED_EVALUATOR.LARPFISH;
 
     public record SearchResult(Piece piece, LegalMoveDetector.Coordinate move, double score, int depth) {}
     private record RootMove(Piece livePiece, int pieceIndex, LegalMoveDetector.Coordinate move) {}
@@ -174,12 +170,6 @@ public class NPC {
             return captureChainSearch(context, teamToMove, rootTeam, opponentTeam, alpha, beta, ai, 0);
         }
 
-//        if (depth <= 0) {
-//            double score = evaluate(context, rootTeam, opponentTeam, ai);
-//            storePosition(transpositionTable, hash, depth, score, TranspositionTable.Bound.EXACT);
-//            return score;
-//        }
-
         List<Piece> pieces = context.pieces();
         List<RootMove> moves = new ArrayList<>();
 
@@ -220,8 +210,6 @@ public class NPC {
                 context.undoMove(undo);
             }
 
-            //TODO - add moves length to score depending on what team is going to prefer mobility
-
             if (maximizing) {
                 bestScore = Math.max(bestScore, score);
                 alpha = Math.max(alpha, bestScore);
@@ -238,12 +226,15 @@ public class NPC {
         return bestScore;
     }
 
-    private static double captureChainSearch(MoveContext context, boolean teamToMove, boolean rootTeam,
-                                             boolean opponentTeam, double alpha, double beta, SELECTED_AI ai, int qDepth) {
-
+    @SuppressWarnings("all") //Getting rid of annoying auto suggested broken fix for loop thingy
+    private static double captureChainSearch(MoveContext context, boolean teamToMove, boolean rootTeam, boolean opponentTeam, double alpha, double beta, SELECTED_AI ai, int qDepth) {
         checkTime();
 
         double standPat = evaluate(context, rootTeam, opponentTeam, ai);
+
+        if (qDepth > MAX_CAPTURE_CHAIN_SEARCH){
+            return standPat;
+        }
 
         boolean maximizing = (ai == SELECTED_AI.MAXIMIN) != (teamToMove == rootTeam);
 
@@ -394,38 +385,8 @@ public class NPC {
         moves.addAll(quietMoves);
     }
 
-//    public static double evaluateUsingLarpfish(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
-//        double[] inputs = context.encode();
-//
-//        double evaluation = toCentipawns(BigBrain.brain.compute(inputs)[0]);
-//
-//        double score = rootTeam ? evaluation : -evaluation;
-//
-//        return switch (ai) {
-//            case MINIMAX, MAXIMIN -> score;
-//            case MEANIMAX -> {
-//                double balancedScore = -Math.abs(score);
-//
-//                if (score < 0.0) {
-//                    balancedScore += score * 10.0;
-//                }
-//
-//                yield balancedScore;
-//            }
-//        };
-//    }
-
-    public static double evaluate(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
-//        return switch (selectedEvaluator){
-//            case LARPFISH -> evaluateUsingLarpfish(context, rootTeam, opponentTeam, ai);
-//            case HARDCODED -> evaluateUsingHardcoded(context, rootTeam, opponentTeam, ai);
-//        };
-
-        return evaluateUsingHardcoded(context, rootTeam, opponentTeam, ai);
-    }
-
     //Positive scores favor the root team, negative scores favor its opponent.
-    public static double evaluateUsingHardcoded(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
+    public static double evaluate(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
         List<Piece> pieces = context.pieces();
 
         double material = 0.0;
@@ -564,11 +525,5 @@ public class NPC {
         if ((time & 255) == 0 && System.nanoTime() >= jobDeadline) {
             throw new SearchTimeout();
         }
-    }
-
-    // idk why standard is centipawns, they are so weird tbh
-    public static double toCentipawns(double evaluation) {
-        evaluation = Math.clamp(evaluation, -0.999999, 0.999999);
-        return 400.0 * 0.5 * Math.log((1.0 + evaluation) / (1.0 - evaluation));
     }
 }
