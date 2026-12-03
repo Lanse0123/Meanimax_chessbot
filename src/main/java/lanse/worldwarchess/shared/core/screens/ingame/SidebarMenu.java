@@ -1,6 +1,5 @@
 package lanse.worldwarchess.shared.core.screens.ingame;
 
-import lanse.worldwarchess.shared.central.Main;
 import lanse.worldwarchess.shared.central.Returner;
 import lanse.worldwarchess.shared.client.storage.Settings;
 import lanse.worldwarchess.shared.core.Timer;

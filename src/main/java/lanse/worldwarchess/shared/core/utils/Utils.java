@@ -64,9 +64,7 @@ public class Utils {
         int boardSize = board.getBoardSize();
 
         if (newLogicalX >= 0 && newLogicalY >= 0 && newLogicalX < boardSize - 1 && newLogicalY < boardSize - 1) {
-
-            return new LegalMoveDetector.Coordinate((int) Math.round(newLogicalX),
-                    (int) Math.round(newLogicalY));
+            return new LegalMoveDetector.Coordinate((int) Math.round(newLogicalX), (int) Math.round(newLogicalY));
         }
 
         if (offsets.hasNext()) {

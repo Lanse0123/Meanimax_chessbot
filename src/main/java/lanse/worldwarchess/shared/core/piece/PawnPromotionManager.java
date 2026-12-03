@@ -50,10 +50,10 @@ public class PawnPromotionManager {
         int posX = promo.logicalX;
         int posY = promo.logicalY;
         Piece newPiece = new Piece(playerID, PieceType.fromName(newType), pawn.getTeam(), posX, posY);
-        WorldMap.erasePiece(pawn, false);
-        WorldMap.spawnPiece(newPiece, false);
+        WorldMap.erasePiece(pawn);
+        WorldMap.spawnPiece(newPiece);
 
-        MoveHistory.addPromotionForRecord(newPiece, true);
+        MoveHistory.addPromotionForRecord(newPiece);
     }
 
     private static class PawnPromotion {

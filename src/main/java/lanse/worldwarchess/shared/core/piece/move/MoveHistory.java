@@ -136,7 +136,7 @@ public class MoveHistory {
         recordData(move);
     }
 
-    public static void addPromotionForRecord(Piece newPiece, boolean shouldSend) {
+    public static void addPromotionForRecord(Piece newPiece) {
         newPiece.hasMovedEver = true;
         String move = String.format("promo,%d,%d,%s,%d",
                 newPiece.getPosX(), newPiece.getPosY(),
@@ -146,7 +146,7 @@ public class MoveHistory {
         recordData(move);
     }
 
-    public static void spawnPieceForRecord(Piece newPiece, boolean shouldSend) {
+    public static void spawnPieceForRecord(Piece newPiece) {
         String move = String.format("spawn,%d,%d,%s,%s,%s,%d",
                 newPiece.getPosX(), newPiece.getPosY(),
                 newPiece.getType().getDisplayName(),

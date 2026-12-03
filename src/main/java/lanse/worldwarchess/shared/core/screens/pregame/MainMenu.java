@@ -2,7 +2,6 @@ package lanse.worldwarchess.shared.core.screens.pregame;
 
 import lanse.worldwarchess.shared.central.LogoManager;
 import lanse.worldwarchess.shared.client.storage.Settings;
-import lanse.worldwarchess.shared.core.piece.ai.AiTrainingManager;
 import lanse.worldwarchess.shared.core.screens.history.HistoryMenu;
 import lanse.worldwarchess.shared.server.StartGame;
 

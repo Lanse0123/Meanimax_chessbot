@@ -26,11 +26,6 @@ dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
     implementation("com.fasterxml.jackson.core:jackson-core:2.17.2")
     implementation("com.fasterxml.jackson.core:jackson-annotations:2.17.2")
-
-    //for the bytecode viewer (comment this out if releasing)
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////
-    implementation("org.ow2.asm:asm:9.8")
-    implementation("org.ow2.asm:asm-util:9.8")
 }
 
 tasks.test {

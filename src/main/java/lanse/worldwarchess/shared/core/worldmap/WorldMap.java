@@ -54,12 +54,12 @@ public class WorldMap {
         }
     }
 
-    public static void spawnPiece(Piece piece, boolean shouldSend){
+    public static void spawnPiece(Piece piece){
         WorldMap.pieces.add(piece);
-        MoveHistory.spawnPieceForRecord(piece, shouldSend);
+        MoveHistory.spawnPieceForRecord(piece);
     }
 
-    public static void erasePiece(Piece piece, boolean shouldSend){
+    public static void erasePiece(Piece piece){
         pieces.remove(piece);
         MoveHistory.erasePieceForRecord(piece);
     }

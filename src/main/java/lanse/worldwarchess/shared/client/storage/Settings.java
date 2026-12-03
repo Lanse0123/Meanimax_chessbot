@@ -1,6 +1,5 @@
 package lanse.worldwarchess.shared.client.storage;
 
-import dev.dirs.ProjectDirectories;
 import lanse.worldwarchess.shared.central.LogoManager;
 import lanse.worldwarchess.shared.core.Storage;
 import org.json.JSONObject;

@@ -131,8 +131,7 @@ public final class Piece {
     public int getValue() {
         return switch (type){
             case PAWN -> 1;
-            case BISHOP -> 3;
-            case KNIGHT -> 3;
+            case BISHOP, KNIGHT -> 3;
             case ROOK -> 5;
             case QUEEN -> 9;
             case KING -> 2500;
