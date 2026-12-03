@@ -15,7 +15,7 @@ public class MoveExecutor {
     //This class is responsible for moving a piece to a new spot, checking if it is legal, and doing logic for
     //when the piece makes it there.
 
-    public static void executeMove(Piece executorPiece, int newX, int newY, int originalX, int originalY, String moveType, boolean isOurMove) {
+    public static void executeMove(Piece executorPiece, int newX, int newY, int originalX, int originalY, boolean isOurMove) {
         boolean playNormalSound = true;
 
         Board board = WorldMap.board;
@@ -24,9 +24,6 @@ public class MoveExecutor {
         Marker.markers.add(new MoveMarker(board, originalX, originalY, 1));
 
         Piece targetPiece = board.getPieceAt(newX, newY, executorPiece, WorldMap.getMainPieces());
-
-        Piece oldPiece = new Piece(executorPiece.getPlayerID(), executorPiece.getType(), executorPiece.getTeam(),
-                executorPiece.getPosX(), executorPiece.getPosY());
 
         // Handle captures
         if (targetPiece != null && !targetPiece.getTeam() == executorPiece.getTeam()) {
@@ -81,8 +78,6 @@ public class MoveExecutor {
         if (playNormalSound) {
             SoundManager.validMove(executorPiece);
         }
-
-        MoveHistory.addMoveForRecord(oldPiece, executorPiece, moveType, -40404);
 
         // Promotion
         if (executorPiece.getType() == PieceType.PAWN) {

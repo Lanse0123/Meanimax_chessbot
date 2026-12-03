@@ -3,7 +3,6 @@ package lanse.worldwarchess.shared.core;
 import lanse.worldwarchess.shared.central.Main;
 import lanse.worldwarchess.shared.core.piece.ai.NPC;
 import lanse.worldwarchess.shared.core.piece.marker.Marker;
-import lanse.worldwarchess.shared.core.piece.move.MoveHistory;
 import lanse.worldwarchess.shared.core.screens.background.BackgroundColors;
 import lanse.worldwarchess.shared.core.screens.ingame.GamePanel;
 import lanse.worldwarchess.shared.core.screens.ingame.SidebarMenu;
@@ -56,9 +55,6 @@ public class Timer {
         playerIDMovedList.clear();
         GamePanel.sidebarEvaluator.updateEvaluation();
         Marker.tickMarkers();
-
-        MoveHistory.saveData();
-        MoveHistory.addNewTurn();
 
         if (turnCounter % 2 == 1){
             NPC.doAllNpcLogic(false, true, true);

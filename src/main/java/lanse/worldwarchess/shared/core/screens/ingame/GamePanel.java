@@ -26,7 +26,6 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
     // and responsible for mouse listeners like zooming in and out, and moving left and right.
     public static String winningTeam;
     protected Piece selectedPiece = null;
-    protected Board selectedBoard = null;
     protected List<LegalMoveDetector.Coordinate> legalMoves = List.of();
     protected boolean pieceDragging = false;
     protected final Point dragOffset = new Point(0, 0);
@@ -89,7 +88,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
 
         // Draw the dragged piece on top
         if (selectedPiece != null) {
-            selectedPiece.drawSelectedPiece(pieceDragging, selectedBoard, currentDragPoint, dragOffset, legalMoves, 1.0, g2d);
+            selectedPiece.drawSelectedPiece(pieceDragging, WorldMap.board, currentDragPoint, legalMoves, 1.0, g2d);
         }
 
         PawnPromotionManager.getInstance().drawPromotions(g2d, 1.0);
@@ -118,7 +117,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
 
                 // Get the nearest piece within snapping range of the click
                 Optional<Piece> opt_piece = Utils.nearestPiece(new LegalMoveDetector.Coordinate(pieceLogicalX, pieceLogicalY), WorldMap.getMainPieces());
-                opt_piece.ifPresent(piece -> selectPiece(piece, board, worldX, worldY));
+                opt_piece.ifPresent(piece -> selectPiece(piece, worldX, worldY));
             }
         }
     }
@@ -145,7 +144,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
             return;
         }
 
-        if (!pieceDragging || selectedPiece == null || selectedBoard == null) return;
+        if (!pieceDragging || selectedPiece == null || WorldMap.board == null) return;
 
         LegalMoveDetector.Coordinate logicalCoords = Utils.pxToLogicalCoords(worldClick, 1.0);
 
@@ -170,7 +169,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         if (move.isPresent()) {
             LegalMoveDetector.Coordinate valid_move = move.get();
             // EXECUTE ORDER 66 or wait no I mean EXECUTE MOVE!!
-            MoveExecutor.executeMove(selectedPiece, valid_move.x(), valid_move.y(), originalLogicalX, originalLogicalY, "move", true);
+            MoveExecutor.executeMove(selectedPiece, valid_move.x(), valid_move.y(), originalLogicalX, originalLogicalY, true);
         }
         // handle illegal move
         else {
@@ -185,7 +184,6 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
     private void resetDrag() {
         pieceDragging = false;
         selectedPiece = null;
-        selectedBoard = null;
     }
 
     // region in zoomed (world) coordinates.
@@ -199,9 +197,8 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         return new Rectangle(x, y, width, height);
     }
 
-    private void selectPiece(Piece piece, Board board, int worldX, int worldY) {
+    private void selectPiece(Piece piece, int worldX, int worldY) {
         selectedPiece = piece;
-        selectedBoard = board;
         recalculateLegalMoves();
         pieceDragging = true;
         originalLogicalX = piece.getPosX();

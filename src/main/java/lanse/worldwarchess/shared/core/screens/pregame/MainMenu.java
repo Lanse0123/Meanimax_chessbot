@@ -2,7 +2,6 @@ package lanse.worldwarchess.shared.core.screens.pregame;
 
 import lanse.worldwarchess.shared.central.LogoManager;
 import lanse.worldwarchess.shared.client.storage.Settings;
-import lanse.worldwarchess.shared.core.screens.history.HistoryMenu;
 import lanse.worldwarchess.shared.server.StartGame;
 
 import javax.swing.*;
@@ -22,12 +21,10 @@ public class MainMenu extends JFrame {
 
         getContentPane().setLayout(new BorderLayout());
 
-        boolean firstLaunch = Settings.isPlayMainMenuStartup();
-
-        reset(firstLaunch);
+        reset();
     }
 
-    public void reset(boolean firstLaunch) {
+    public void reset() {
         getContentPane().removeAll();
 
         // Root panel, replacing JavaFX StackPane.
@@ -41,14 +38,11 @@ public class MainMenu extends JFrame {
         mainMenu.setPreferredSize(new Dimension(248, 400));
 
         JButton playButton = new JButton("Play");
-        JButton historyButton = new JButton("Game Review");
         JButton settingsButton = new JButton("Settings");
 //        JButton aiTrainingButton = new JButton("AiTraining");
         JButton quitButton = new JButton("Quit");
 
         mainMenu.add(playButton);
-        mainMenu.add(Box.createVerticalStrut(12));
-        mainMenu.add(historyButton);
         mainMenu.add(Box.createVerticalStrut(12));
         mainMenu.add(settingsButton);
         mainMenu.add(Box.createVerticalStrut(12));
@@ -70,7 +64,6 @@ public class MainMenu extends JFrame {
 
         playButton.addActionListener(_ -> StartGame.initializeSinglePlayer(this));
 
-        historyButton.addActionListener(_ -> showHistoryWindow());
         settingsButton.addActionListener(_ -> showSettingsWindow());
 //        aiTrainingButton.addActionListener(_ -> startAiTraining());
         quitButton.addActionListener(_ -> quitGame());
@@ -78,10 +71,6 @@ public class MainMenu extends JFrame {
         setVisible(true);
         root.revalidate();
         root.repaint();
-    }
-
-    private void showHistoryWindow() {
-        HistoryMenu.show(this);
     }
 
     private void showSettingsWindow() {

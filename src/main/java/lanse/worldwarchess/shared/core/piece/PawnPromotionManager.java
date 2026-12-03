@@ -1,7 +1,6 @@
 package lanse.worldwarchess.shared.core.piece;
 
 import lanse.worldwarchess.shared.central.TextureKey;
-import lanse.worldwarchess.shared.core.piece.move.MoveHistory;
 import lanse.worldwarchess.shared.core.worldmap.WorldMap;
 import lanse.worldwarchess.shared.core.worldmap.board.Board;
 
@@ -52,8 +51,6 @@ public class PawnPromotionManager {
         Piece newPiece = new Piece(playerID, PieceType.fromName(newType), pawn.getTeam(), posX, posY);
         WorldMap.erasePiece(pawn);
         WorldMap.spawnPiece(newPiece);
-
-        MoveHistory.addPromotionForRecord(newPiece);
     }
 
     private static class PawnPromotion {

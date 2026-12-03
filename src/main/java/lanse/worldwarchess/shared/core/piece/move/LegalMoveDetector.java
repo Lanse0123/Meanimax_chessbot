@@ -184,24 +184,24 @@ public class LegalMoveDetector {
         addCaptureMoveForOffset(piece, 1, dir, context, moves);
 
         //TODO - I HATE EN PASSANT, ITS STILL PROBABLY BROKEN
-        int enPassantRow = piece.getTeam() ? 4 : 3;
-        if (y == enPassantRow && x > 0 && x < 7) {
-            Piece left = context.getPieceAt(x - 1, y, piece);
-            Piece right = context.getPieceAt(x + 1, y, piece);
-            int y1 = y + dir;
+//        int enPassantRow = piece.getTeam() ? 4 : 3;
+//        if (y == enPassantRow && x > 0 && x < 7) {
+//            Piece left = context.getPieceAt(x - 1, y, piece);
+//            Piece right = context.getPieceAt(x + 1, y, piece);
+//            int y1 = y + dir;
 
-            if (isEnPassantTarget(left, piece)) {
-                if (MoveHistory.wasLastMovePawnDoubleAdvance(left.getPosX(), left.getPosY(), left.getTeam())) {
-                    moves.add(new Coordinate(left.getPosX(), y1));
-                }
-            }
-
-            if (isEnPassantTarget(right, piece)) {
-                if (MoveHistory.wasLastMovePawnDoubleAdvance(right.getPosX(), right.getPosY(), right.getTeam())) {
-                    moves.add(new Coordinate(right.getPosX(), y1));
-                }
-            }
-        }
+//            if (isEnPassantTarget(left, piece)) {
+//                if (MoveHistory.wasLastMovePawnDoubleAdvance(left.getPosX(), left.getPosY(), left.getTeam())) {
+//                    moves.add(new Coordinate(left.getPosX(), y1));
+//                }
+//            }
+//
+//            if (isEnPassantTarget(right, piece)) {
+//                if (MoveHistory.wasLastMovePawnDoubleAdvance(right.getPosX(), right.getPosY(), right.getTeam())) {
+//                    moves.add(new Coordinate(right.getPosX(), y1));
+//                }
+//            }
+//        }
 
         return moves;
     }

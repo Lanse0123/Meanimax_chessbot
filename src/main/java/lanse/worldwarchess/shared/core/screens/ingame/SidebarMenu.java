@@ -23,7 +23,7 @@ public class SidebarMenu extends JPanel {
 
         toggleButton = new JButton(">>");
         toggleButton.setFocusable(false);
-        toggleButton.addActionListener(e -> toggleMenu());
+        toggleButton.addActionListener(_ -> toggleMenu());
 
         menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));

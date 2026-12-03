@@ -81,7 +81,7 @@ public final class Piece {
         g2d.setComposite(old);
     }
 
-    public void drawSelectedPiece(boolean pieceDragging, Board selectedBoard, Point currentDragPoint, Point dragOffset, List<LegalMoveDetector.Coordinate> legalMoves, double zoomFactor, Graphics2D g2d){
+    public void drawSelectedPiece(boolean pieceDragging, Board selectedBoard, Point currentDragPoint, List<LegalMoveDetector.Coordinate> legalMoves, double zoomFactor, Graphics2D g2d){
         // Draw the dragged piece on top
 
         if (pieceDragging && selectedBoard != null) {

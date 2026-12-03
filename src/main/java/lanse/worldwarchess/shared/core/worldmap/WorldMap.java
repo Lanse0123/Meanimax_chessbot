@@ -4,7 +4,6 @@ import lanse.worldwarchess.shared.central.CentralTick;
 import lanse.worldwarchess.shared.core.piece.Piece;
 import lanse.worldwarchess.shared.core.piece.PieceType;
 import lanse.worldwarchess.shared.core.piece.marker.DeathMarker;
-import lanse.worldwarchess.shared.core.piece.move.MoveHistory;
 import lanse.worldwarchess.shared.core.screens.ingame.GamePanel;
 import lanse.worldwarchess.shared.core.worldmap.board.Board;
 
@@ -56,11 +55,9 @@ public class WorldMap {
 
     public static void spawnPiece(Piece piece){
         WorldMap.pieces.add(piece);
-        MoveHistory.spawnPieceForRecord(piece);
     }
 
     public static void erasePiece(Piece piece){
         pieces.remove(piece);
-        MoveHistory.erasePieceForRecord(piece);
     }
 }

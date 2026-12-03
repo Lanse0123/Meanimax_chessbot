@@ -2,7 +2,6 @@ package lanse.worldwarchess.shared.central;
 
 import lanse.worldwarchess.shared.client.storage.Settings;
 import lanse.worldwarchess.shared.core.piece.ai.bosses.security.c.h.e.c.k.SecurityCheck;
-import lanse.worldwarchess.shared.core.piece.move.MoveHistory;
 import lanse.worldwarchess.shared.core.screens.pregame.MainMenu;
 import lanse.worldwarchess.shared.core.thread.ThreadNames;
 
@@ -32,8 +31,6 @@ public class CentralInitializer {
         // Load the textures once for everyone, but not in the UI thread
         TextureKey.loadTextures();
         AudioKey.loadSounds();
-
-        MoveHistory.loadClass();
 
         Returner.clearGameData();
 

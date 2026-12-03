@@ -27,10 +27,6 @@ public final class MoveContext {
         return pieces;
     }
 
-    public Piece[][] occupancy() {
-        return occupancy;
-    }
-
     public MoveContext(Board board, List<Piece> pieces) {
         this.board = board;
         this.pieces = new ArrayList<>(pieces);
@@ -76,17 +72,6 @@ public final class MoveContext {
         pieces.remove(piece);
     }
 
-    public void addPiece(Piece piece) {
-        if (!pieces.contains(piece)) {
-            pieces.add(piece);
-        }
-
-        int x = piece.getPosX();
-        int y = piece.getPosY();
-
-        occupancy[x][y] = piece;
-    }
-
     public record TemporaryMove(Piece movingPiece, int oldX, int oldY, boolean oldHasMovedEver,
                                 Piece capturedPiece, int capturedX, int capturedY, int capturedPieceIndex, Piece castlingRook,
                                 int rookOldX, int rookOldY, boolean rookOldHasMovedEver) {}
@@ -103,7 +88,7 @@ public final class MoveContext {
 
             if (oldY == enPassantRow) {
                 Piece candidate = getPieceAt(newX, oldY, null);
-                if (candidate != null && candidate.getType() == PieceType.PAWN && candidate.getTeam() != piece.getTeam() && MoveHistory.wasLastMovePawnDoubleAdvance(candidate.getPosX(), candidate.getPosY(), candidate.getTeam())) {
+                if (candidate != null && candidate.getType() == PieceType.PAWN && candidate.getTeam() != piece.getTeam()) {
                     captured = candidate;
                 }
             }

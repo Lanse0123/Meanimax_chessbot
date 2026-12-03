@@ -4,7 +4,6 @@ import lanse.worldwarchess.shared.core.RenderCache;
 import lanse.worldwarchess.shared.core.Timer;
 import lanse.worldwarchess.shared.core.piece.marker.DeathMarker;
 import lanse.worldwarchess.shared.core.piece.marker.Marker;
-import lanse.worldwarchess.shared.core.piece.move.MoveHistory;
 import lanse.worldwarchess.shared.core.screens.ingame.GamePanel;
 import lanse.worldwarchess.shared.core.screens.pregame.MainMenu;
 import lanse.worldwarchess.shared.core.worldmap.WorldMap;
@@ -21,8 +20,6 @@ public class Returner {
         CentralTick.isGameActive = false;
         Timer.gameStarted = false;
         DeathMarker.deathRow.clear();
-        MoveHistory.moveRecords.clear();
-        MoveHistory.shouldRecordHistory = false;
         Board.clearBoardCache();
         WorldMap.pieces.clear();
         Marker.markers.clear();
@@ -43,6 +40,6 @@ public class Returner {
         MainMenu.instance.setJMenuBar(null);
 
         // Open the Main Menu
-        SwingUtilities.invokeLater(() -> MainMenu.instance.reset(false));
+        SwingUtilities.invokeLater(() -> MainMenu.instance.reset());
     }
 }
