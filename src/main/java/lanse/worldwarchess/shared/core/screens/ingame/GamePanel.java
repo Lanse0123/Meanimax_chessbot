@@ -25,10 +25,6 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
     //This class is the main screen class responsible for calling all draw logic for the game,
     // and responsible for mouse listeners like zooming in and out, and moving left and right.
     public static String winningTeam;
-    protected double zoomFactor = 1.0;
-    public static int cameraX = 0;
-    public static int cameraY = 0; // Camera offset for panning
-    protected int lastMouseX, lastMouseY; // For camera drag tracking
     protected Piece selectedPiece = null;
     protected Board selectedBoard = null;
     protected List<LegalMoveDetector.Coordinate> legalMoves = List.of();
@@ -72,60 +68,34 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
 
         int width = getWidth();
         int height = getHeight();
-        int centerX = width / 2 + cameraX + 2500;
-        int centerY = height / 2 + cameraY;
+        int centerX = width / 2 + 2500;
+        int centerY = height / 2;
 
         Background.draw(width, height, centerX, centerY, g2d);
 
-        g2d.translate(cameraX, cameraY);
+        WorldMap.board.draw(g2d, 1.0);
 
-        WorldMap.board.draw(g2d, zoomFactor);
-
-        Marker.drawAllMarkers(zoomFactor, g2d);
+        Marker.drawAllMarkers(1.0, g2d);
 
         // Highlight all legal moves
-        LegalMoveDrawer.draw(pieceDragging, selectedPiece, legalMoves, g2d, zoomFactor);
+        LegalMoveDrawer.draw(pieceDragging, selectedPiece, legalMoves, g2d, 1.0);
 
         // Draw all pieces on top of the legal move indicators
-        for (Piece piece : WorldMap.pieces){
-            if (piece != selectedPiece) piece.draw(g2d, zoomFactor);
+        for (Piece piece : WorldMap.pieces) {
+            if (piece != selectedPiece) {
+                piece.draw(g2d, 1.0);
+            }
         }
 
         // Draw the dragged piece on top
         if (selectedPiece != null) {
-            selectedPiece.drawSelectedPiece(pieceDragging, selectedBoard, currentDragPoint, dragOffset, legalMoves, zoomFactor, g2d);
+            selectedPiece.drawSelectedPiece(pieceDragging, selectedBoard, currentDragPoint, dragOffset, legalMoves, 1.0, g2d);
         }
 
-        PawnPromotionManager.getInstance().drawPromotions(g2d, zoomFactor);
-
-        // Undo camera translation for UI drawing.
-        g2d.translate(-cameraX, -cameraY);
+        PawnPromotionManager.getInstance().drawPromotions(g2d, 1.0);
 
         Timer.draw(g, width, height, sidebarMenu);
     }
-
-    @Override
-    public void mouseWheelMoved(MouseWheelEvent e) {
-        double maxZoomOut = Math.max((double) 1 / 10, 0.001);
-
-        double zoomMultiplier = 1.1;
-        int rotation = e.getWheelRotation();
-        int mouseX = e.getX();
-        int mouseY = e.getY();
-
-        double oldZoom = zoomFactor;
-        double newZoom = (rotation < 0) ? oldZoom * zoomMultiplier : oldZoom / zoomMultiplier;
-
-        newZoom = Math.clamp(newZoom, maxZoomOut, 1);
-
-        double zoomRatio = newZoom / oldZoom;
-
-        cameraX = (int)((mouseX - cameraX) * (1 - zoomRatio) + cameraX);
-        cameraY = (int)((mouseY - cameraY) * (1 - zoomRatio) + cameraY);
-        zoomFactor = newZoom;
-        repaint();
-    }
-
 
     // If left mouse button pressed, check if a piece is clicked.
     @Override
@@ -134,59 +104,31 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
             requestFocus();
             requestFocusInWindow();
 
-            int worldX = e.getX() - cameraX;
-            int worldY = e.getY() - cameraY;
+            int worldX = e.getX();
+            int worldY = e.getY();
 
             Board board = WorldMap.board;
-            Rectangle region = getBoardRegion(board, zoomFactor);
+            Rectangle region = getBoardRegion(board);
             if (region.contains(worldX, worldY)) {
                 int baseTile = board.getBaseTileSize();
-                int tileSize = (int) (baseTile * zoomFactor);
+                int tileSize = (int) (baseTile * 1.0);
 
                 int pieceLogicalX = (worldX - region.x) / tileSize;
                 int pieceLogicalY = (worldY - region.y) / tileSize;
 
                 // Get the nearest piece within snapping range of the click
                 Optional<Piece> opt_piece = Utils.nearestPiece(new LegalMoveDetector.Coordinate(pieceLogicalX, pieceLogicalY), WorldMap.getMainPieces());
-                if (opt_piece.isPresent()) {
-                    selectPiece(opt_piece.get(), board, worldX, worldY);
-                    return;
-                }
+                opt_piece.ifPresent(piece -> selectPiece(piece, board, worldX, worldY));
             }
-            lastMouseX = e.getX();
-            lastMouseY = e.getY();
         }
     }
 
-
-    // If dragging a piece, update its drag position; otherwise, pan the camera.
+    // If dragging a piece, update its drag position
     @Override
     public void mouseDragged(MouseEvent e) {
-        int screenWidth = getWidth();
-        int screenHeight = getHeight();
-        int edgeBuffer = 50;
-        int scrollSpeed = 10;
         if (pieceDragging && selectedPiece != null) {
-            currentDragPoint.x = e.getX() - cameraX;
-            currentDragPoint.y = e.getY() - cameraY;
-            if (e.getX() < edgeBuffer) {
-                cameraX += scrollSpeed;
-            } else if (e.getX() > screenWidth - edgeBuffer) {
-                cameraX -= scrollSpeed;
-            }
-            if (e.getY() < edgeBuffer) {
-                cameraY += scrollSpeed;
-            } else if (e.getY() > screenHeight - edgeBuffer) {
-                cameraY -= scrollSpeed;
-            }
-            repaint();
-        } else {
-            int dx = e.getX() - lastMouseX;
-            int dy = e.getY() - lastMouseY;
-            cameraX += dx;
-            cameraY += dy;
-            lastMouseX = e.getX();
-            lastMouseY = e.getY();
+            currentDragPoint.x = e.getX();
+            currentDragPoint.y = e.getY();
             repaint();
         }
     }
@@ -194,7 +136,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
     // On mouse release, drop the piece or process promotion selection.
     @Override
     public void mouseReleased(MouseEvent e) {
-        Point worldClick = new Point(e.getX() - cameraX, e.getY() - cameraY);
+        Point worldClick = new Point(e.getX(), e.getY());
 
         // promotion menu click
         if (PawnPromotionManager.getInstance().processClick(worldClick)) {
@@ -205,14 +147,15 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
 
         if (!pieceDragging || selectedPiece == null || selectedBoard == null) return;
 
-        // find clicked board and the logical coordinates of where on it
-        LegalMoveDetector.Coordinate logicalCoords = Utils.pxToLogicalCoords(new Point(e.getX() - cameraX, e.getY() - cameraY), zoomFactor);
+        LegalMoveDetector.Coordinate logicalCoords = Utils.pxToLogicalCoords(worldClick, 1.0);
+
         Board newBoard = WorldMap.getBoard();
 
-        boolean sameSquare = (logicalCoords.x() == originalLogicalX && logicalCoords.y() == originalLogicalY);
+        boolean sameSquare = logicalCoords.x() == originalLogicalX && logicalCoords.y() == originalLogicalY;
+
         boolean currentTeam = Timer.turnCounter % 2 == 0;
-        boolean invalidMoveBase = newBoard == null || sameSquare ||
-                Timer.playerIDMovedList.contains(selectedPiece.getPlayerID()) || selectedPiece.getTeam() != currentTeam;
+
+        boolean invalidMoveBase = newBoard == null || sameSquare || Timer.playerIDMovedList.contains(selectedPiece.getPlayerID()) || selectedPiece.getTeam() != currentTeam;
 
         if (invalidMoveBase) {
             resetDrag();
@@ -227,8 +170,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         if (move.isPresent()) {
             LegalMoveDetector.Coordinate valid_move = move.get();
             // EXECUTE ORDER 66 or wait no I mean EXECUTE MOVE!!
-            MoveExecutor.executeMove(selectedPiece, valid_move.x(), valid_move.y(), originalLogicalX, originalLogicalY,
-                    true, "move", true);
+            MoveExecutor.executeMove(selectedPiece, valid_move.x(), valid_move.y(), originalLogicalX, originalLogicalY, "move", true);
         }
         // handle illegal move
         else {
@@ -246,14 +188,14 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         selectedBoard = null;
     }
 
-    //  region in zoomed (world) coordinates.
-    public static Rectangle getBoardRegion(Board board, double zoomFactor) {
+    // region in zoomed (world) coordinates.
+    public static Rectangle getBoardRegion(Board board) {
         int baseTile = board.getBaseTileSize();
         int boardSize = board.getBoardSize();
-        int x = (int)(board.getBoardX() * zoomFactor);
-        int y = (int)(board.getBoardY() * zoomFactor);
-        int width = (int)(boardSize * baseTile * zoomFactor);
-        int height = (int)(boardSize * baseTile * zoomFactor);
+        int x = (int)(board.getBoardX() * 1.0);
+        int y = (int)(board.getBoardY() * 1.0);
+        int width = (int)(boardSize * baseTile * 1.0);
+        int height = (int)(boardSize * baseTile * 1.0);
         return new Rectangle(x, y, width, height);
     }
 
@@ -266,8 +208,8 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         originalLogicalY = piece.getPosY();
 
         currentDragPoint = new Point(worldX, worldY);
-        dragOffset.x = worldX - (int)(piece.getPosX() * zoomFactor);
-        dragOffset.y = worldY - (int)(piece.getPosY() * zoomFactor);
+        dragOffset.x = worldX - (int)(piece.getPosX() * 1.0);
+        dragOffset.y = worldY - (int)(piece.getPosY() * 1.0);
     }
 
     @Override
@@ -281,6 +223,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         repaint();
     }
 
+    @Override public void mouseWheelMoved(MouseWheelEvent e) {}
     @Override public void mouseClicked(MouseEvent e) {}
     @Override public void mouseMoved(MouseEvent e) {}
     @Override public void mouseEntered(MouseEvent e) {}

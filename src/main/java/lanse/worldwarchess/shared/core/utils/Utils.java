@@ -54,7 +54,7 @@ public class Utils {
         double worldY = px.y - LegalMoveDetector.OFFSET_CORRECTION_VALUE * offset.y;
 
         Board board = WorldMap.board;
-        Rectangle region = getBoardRegion(board, zoomFactor);
+        Rectangle region = getBoardRegion(board);
 
         int baseTile = board.getBaseTileSize();
         int pieceTileSize = (int) (baseTile * zoomFactor);

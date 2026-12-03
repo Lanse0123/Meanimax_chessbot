@@ -114,7 +114,7 @@ public class MoveHistory {
         }
     }
 
-    public static void addMoveForRecord(Piece oldPiece, Piece newPiece, boolean shouldSend, String moveType, int bossHealth) {
+    public static void addMoveForRecord(Piece oldPiece, Piece newPiece, String moveType, int bossHealth) {
         newPiece.hasMovedEver = true;
 
         boolean isCapture = oldPiece.getPosX() != newPiece.getPosX() || oldPiece.getPosY() != newPiece.getPosY();

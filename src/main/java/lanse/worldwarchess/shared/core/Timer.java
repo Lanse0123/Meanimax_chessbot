@@ -5,7 +5,6 @@ import lanse.worldwarchess.shared.core.piece.ai.NPC;
 import lanse.worldwarchess.shared.core.piece.marker.Marker;
 import lanse.worldwarchess.shared.core.piece.move.MoveHistory;
 import lanse.worldwarchess.shared.core.screens.background.BackgroundColors;
-import lanse.worldwarchess.shared.core.screens.history.HistoryPanel;
 import lanse.worldwarchess.shared.core.screens.ingame.GamePanel;
 import lanse.worldwarchess.shared.core.screens.ingame.SidebarMenu;
 import lanse.worldwarchess.shared.core.sound.SoundManager;
@@ -45,8 +44,6 @@ public class Timer {
         }
 
         currentTime -= 0.1;
-
-        if (Main.gamePanel instanceof HistoryPanel) return;
 
         if (currentTime <= 0) {
             doHostLogic();

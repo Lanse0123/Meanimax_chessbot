@@ -48,10 +48,14 @@ public class Board {
     public List<Piece> getPieces() {
         return new ArrayList<>(WorldMap.getMainPieces());
     }
+
     public int getBoardX() {
-        return 0;
+        return 400;
     }
-    public int getBoardY() { return 0; }
+
+    public int getBoardY() {
+        return 50;
+    }
 
     public Piece getPieceAt(int x, int y, Piece attackerPiece, List<Piece> pieceList) {
         for (Piece piece : pieceList) {

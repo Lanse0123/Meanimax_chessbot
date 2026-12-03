@@ -14,8 +14,6 @@ public class SidebarMenu extends JPanel {
     //This is the class responsible for the sidebar on the RIGHT side of the screen, giving you a few button options.
 
     public boolean isOpen = false;
-    private final int openWidth = 150;
-    private final int closedWidth = 30;
     private final JButton toggleButton;
     private final JPanel menuPanel;
     private boolean flameGraphEnabled = false;
@@ -34,19 +32,16 @@ public class SidebarMenu extends JPanel {
 
         JButton homeButton = createSidebarButton("<html>Home<br></html>", false);
         JButton settingsButton = createSidebarButton("<html>Settings<br></html>", false);
-        JButton resetCameraButton = createSidebarButton("<html>Reset<br>Camera</html>", false);
         JButton pauseGameButton = createSidebarButton("<html>Pause<br>Game</html>", false);
         JButton flameGraphButton = createSidebarButton("<html>Flame<br>Graph</html>", true);
 
         homeButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         settingsButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        resetCameraButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         pauseGameButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         flameGraphButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         homeButton.addActionListener(_ -> returnToMainMenu());
         settingsButton.addActionListener(_ -> Settings.showSettingsWindow());
-        resetCameraButton.addActionListener(_ -> resetCamera());
         pauseGameButton.addActionListener(_ -> pauseGame());
         flameGraphButton.addActionListener(_ -> {
             FlameGraphLagTester.toggle();
@@ -57,8 +52,6 @@ public class SidebarMenu extends JPanel {
         menuPanel.add(homeButton);
         menuPanel.add(Box.createVerticalStrut(7));
         menuPanel.add(settingsButton);
-        menuPanel.add(Box.createVerticalStrut(7));
-        menuPanel.add(resetCameraButton);
         menuPanel.add(Box.createVerticalStrut(7));
         menuPanel.add(flameGraphButton);
         menuPanel.add(Box.createVerticalStrut(7));
@@ -89,19 +82,12 @@ public class SidebarMenu extends JPanel {
     }
 
     private void updateSize() {
+        int openWidth = 150;
+        int closedWidth = 30;
         int width = isOpen ? openWidth : closedWidth;
         setPreferredSize(new Dimension(width, getHeight()));
         setMinimumSize(new Dimension(width, 0));
         setMaximumSize(new Dimension(width, Integer.MAX_VALUE));
-    }
-
-    private void resetCamera() {
-        GamePanel.cameraX = 0;
-        GamePanel.cameraY = 0;
-
-        if (Main.gamePanel != null) {
-            Main.gamePanel.repaint();
-        }
     }
 
     private void returnToMainMenu() {

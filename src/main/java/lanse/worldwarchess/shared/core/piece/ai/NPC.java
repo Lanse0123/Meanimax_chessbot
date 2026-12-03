@@ -67,7 +67,7 @@ public class NPC {
             LegalMoveDetector.Coordinate move = result.move();
 
             MoveExecutor.executeMove(piece, move.x(), move.y(), piece.getPosX(),
-                    piece.getPosY(), true, "move", false);
+                    piece.getPosY(), "move", false);
         }
     }
 
