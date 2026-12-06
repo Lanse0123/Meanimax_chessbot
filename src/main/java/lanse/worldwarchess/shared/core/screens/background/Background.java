@@ -74,5 +74,4 @@ public class Background {
         g2.dispose();
         return img;
     }
-
 }

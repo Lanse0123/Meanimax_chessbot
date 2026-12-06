@@ -15,10 +15,6 @@ public enum PieceType {
         this.displayName = displayName;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
-
     public static PieceType fromName(String name) {
         for (PieceType type : values()) {
             if (type.displayName.equalsIgnoreCase(name)) {

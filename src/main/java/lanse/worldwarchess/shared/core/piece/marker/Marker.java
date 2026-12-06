@@ -39,7 +39,6 @@ public class Marker {
     public int getPosX() { return posX; }
     public int getPosY() { return posY; }
     public Color getColor() { return color; }
-    public int getLifeSpan() { return lifeSpan; }
 
     public void tick(){
         if (lifeSpan == -40404) return;

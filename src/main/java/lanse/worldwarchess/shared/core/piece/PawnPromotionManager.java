@@ -20,7 +20,7 @@ public class PawnPromotionManager {
         return instance;
     }
 
-    public void addPromotion(Piece pawn, Board board, int logicalX, int logicalY, boolean isOurMove) {
+    public void addPromotion(Piece pawn, Board board, int logicalX, int logicalY) {
         promotions.add(new PawnPromotion(pawn, board, logicalX, logicalY));
     }
 

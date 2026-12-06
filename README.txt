@@ -2,7 +2,7 @@ Hello!
 
 If you are a professor, please go to the PROFESSOR_README.txt.
 
-This is an AI chess bot!
+This is an AI chess bot running in Java 25!
 To use fight it, click play. You will be given these options for your opponent:
 
 Minimax - A chess bot that always looks to maximize it's own score, and minimize your score.

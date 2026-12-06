@@ -169,7 +169,7 @@ public class GamePanel extends JPanel implements MouseWheelListener, MouseListen
         if (move.isPresent()) {
             LegalMoveDetector.Coordinate valid_move = move.get();
             // EXECUTE ORDER 66 or wait no I mean EXECUTE MOVE!!
-            MoveExecutor.executeMove(selectedPiece, valid_move.x(), valid_move.y(), originalLogicalX, originalLogicalY, true);
+            MoveExecutor.executeMove(selectedPiece, valid_move.x(), valid_move.y(), originalLogicalX, originalLogicalY);
         }
         // handle illegal move
         else {

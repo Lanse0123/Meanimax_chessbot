@@ -17,9 +17,9 @@ public class BoardPresets {
             case "border" -> createBorderPreset(playerID1, playerID2);
             case "whiteterritory" -> createWhiteTerritoryPreset(playerID1);
             case "blackterritory" -> createBlackTerritoryPreset(playerID1);
-            case "empty", "siege" -> { return; }
+            case "empty", "siege" -> {}
             default -> throw new IllegalArgumentException("Unknown preset: " + preset);
-        };
+        }
     }
 
     private static void createBorderPreset(int playerID, int playerID2) {

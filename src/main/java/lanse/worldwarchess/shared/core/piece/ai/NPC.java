@@ -21,6 +21,8 @@ import java.util.Random;
  * and I saw a lot of other ideas but I want this to be my own creation, not a tutorial or something else. **/
 public class NPC {
 
+    //Also known as quiescence search, it has slight tunnel vision for captures. This helps the bot focus on likely
+    //important lines / moves it can take.
     private static final int MAX_CAPTURE_CHAIN_SEARCH = 8;
 
     public enum SELECTED_AI {
@@ -59,16 +61,18 @@ public class NPC {
         }, ThreadNames.NPC_MOVER).start();
     }
 
+    //Given a move, communicate that to the rest of the real game.
     public static void performMove(boolean team) {
         SearchResult result = findBestMove(WorldMap.getBoard(), team, selectedAI, Settings.getMaxTimeMillisecondsForBot());
 
         if (result != null) {
             Piece piece = result.piece();
             LegalMoveDetector.Coordinate move = result.move();
-            MoveExecutor.executeMove(piece, move.x(), move.y(), piece.getPosX(), piece.getPosY(), false);
+            MoveExecutor.executeMove(piece, move.x(), move.y(), piece.getPosX(), piece.getPosY());
         }
     }
 
+    //This finds the best move it can in the time limit given by Settings.
     public static SearchResult findBestMove(Board board, boolean team, SELECTED_AI ai, long timeLimitMillis) {
         MoveContext liveContext = MoveContext.contextify(board);
         MoveContext root = MoveContext.copyContext(liveContext);
@@ -91,7 +95,7 @@ public class NPC {
             return null;
         }
 
-        // Try good looking captures first to improve alpha-beta pruning, since alpha beta pruning seems to be fastest when
+        // Try good looking captures first to improve alpha beta pruning, since alpha beta pruning seems to be fastest when
         // we start with good moves. This also lets iterative deepening work, since each level we find the best of that depth,
         // which speeds up further depths, etc
         orderCapturesFirst(root, rootMoves);
@@ -159,6 +163,8 @@ public class NPC {
         return best;
     }
 
+    //This is a recursive function that searches until it hits the current depth. It tries to look at good moves first,
+    //So alpha beta pruning can help optimize stuff.
     private static double search(MoveContext context, boolean teamToMove, boolean rootTeam, boolean opponentTeam, int depth, double alpha, double beta, SELECTED_AI ai) {
         checkTime();
 
@@ -222,6 +228,7 @@ public class NPC {
         return bestScore;
     }
 
+    //This is a recursive function that searches possible captures, since those are usually more important moves to considder.
     @SuppressWarnings("all") //Getting rid of annoying auto suggested broken fix for loop thingy
     private static double captureChainSearch(MoveContext context, boolean teamToMove, boolean rootTeam, boolean opponentTeam, double alpha, double beta, SELECTED_AI ai, int qDepth) {
         checkTime();
@@ -351,6 +358,7 @@ public class NPC {
         return best;
     }
 
+    //For optimization towards alpha beta pruning
     private static void orderCapturesFirst(MoveContext context, List<RootMove> moves) {
         List<RootMove> captures = new ArrayList<>(moves.size());
         List<RootMove> quietMoves = new ArrayList<>(moves.size());
@@ -372,6 +380,8 @@ public class NPC {
     }
 
     //Positive scores favor the root team, negative scores favor its opponent.
+    //When making a neural net, this evaluate function can be replaced with the neural net's evaluation.
+    //The code for doing that was scrapped for being too inefficient.
     public static double evaluate(MoveContext context, boolean rootTeam, boolean opponentTeam, SELECTED_AI ai) {
         List<Piece> pieces = context.pieces();
 

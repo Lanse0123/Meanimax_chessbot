@@ -82,7 +82,7 @@ public final class MoveContext {
 
         Piece captured = getPieceAt(newX, newY, piece);
 
-        // En passant sucks
+        // En passant sucks (and is probably broken)
         if (captured == null && piece.getType() == PieceType.PAWN && oldX != newX && oldY != newY) {
             int enPassantRow = piece.getTeam() ? 4 : 3;
 

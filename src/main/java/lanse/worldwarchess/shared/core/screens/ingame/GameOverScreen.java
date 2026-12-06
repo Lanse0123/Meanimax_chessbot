@@ -23,8 +23,8 @@ public class GameOverScreen extends JFrame {
         JButton mainMenuButton = new JButton("Return to Main Menu");
         JButton spectateButton = new JButton("Continue Spectating");
 
-        mainMenuButton.addActionListener(e -> returnToMainMenu());
-        spectateButton.addActionListener(e -> dispose()); // Just close the window to continue spectating
+        mainMenuButton.addActionListener(_ -> returnToMainMenu());
+        spectateButton.addActionListener(_ -> dispose()); // Just close the window to continue spectating
 
         buttonPanel.add(mainMenuButton);
         buttonPanel.add(spectateButton);

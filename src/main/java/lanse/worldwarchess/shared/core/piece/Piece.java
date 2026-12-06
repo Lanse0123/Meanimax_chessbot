@@ -44,9 +44,6 @@ public final class Piece {
     public boolean getTeam() { return team; }
     public int getPosX() { return posX; }
     public int getPosY() { return posY; }
-    public int getPieceClassPrefix() {
-        return 1;
-    }
 
     public void setBoardPosition(int posX, int posY) {
         this.posX = posX;
