@@ -166,7 +166,17 @@ public final class MoveContext {
         return null;
     }
 
+    public static MoveContext copyContext(MoveContext source) {
+        List<Piece> copies = new ArrayList<>(source.pieces().size());
 
+        for (Piece piece : source.pieces()) {
+            copies.add(piece.clonePiece());
+        }
+
+        return new MoveContext(source.board(), copies);
+    }
+
+    /** Code below is unused now, originally used to train AI neural nets. **/
     public static MoveContext parseFEN(String fen, Board board) {
         String[] parts = fen.trim().split("\\s+");
 

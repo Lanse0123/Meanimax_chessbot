@@ -65,15 +65,13 @@ public class NPC {
         if (result != null) {
             Piece piece = result.piece();
             LegalMoveDetector.Coordinate move = result.move();
-
-            MoveExecutor.executeMove(piece, move.x(), move.y(), piece.getPosX(),
-                    piece.getPosY(), false);
+            MoveExecutor.executeMove(piece, move.x(), move.y(), piece.getPosX(), piece.getPosY(), false);
         }
     }
 
     public static SearchResult findBestMove(Board board, boolean team, SELECTED_AI ai, long timeLimitMillis) {
         MoveContext liveContext = MoveContext.contextify(board);
-        MoveContext root = copyContext(liveContext);
+        MoveContext root = MoveContext.copyContext(liveContext);
 
         List<RootMove> rootMoves = new ArrayList<>();
 
@@ -161,9 +159,7 @@ public class NPC {
         return best;
     }
 
-    private static double search(MoveContext context, boolean teamToMove, boolean rootTeam, boolean opponentTeam, int depth,
-            double alpha, double beta, SELECTED_AI ai) {
-
+    private static double search(MoveContext context, boolean teamToMove, boolean rootTeam, boolean opponentTeam, int depth, double alpha, double beta, SELECTED_AI ai) {
         checkTime();
 
         if (depth <= 0) {
@@ -316,7 +312,7 @@ public class NPC {
                 int index = random.nextInt(availableMoves.size());
                 BogoMove selected = availableMoves.remove(index);
 
-                MoveContext context = copyContext(selected.context());
+                MoveContext context = MoveContext.copyContext(selected.context());
                 Piece piece = context.pieces().get(selected.pieceIndex());
 
                 context.makeMove(piece, selected.move().x(), selected.move().y());
@@ -353,16 +349,6 @@ public class NPC {
         System.out.println("Moves checked with BogoMax: " + movesChecked);
 
         return best;
-    }
-
-    private static MoveContext copyContext(MoveContext source) {
-        List<Piece> copies = new ArrayList<>(source.pieces().size());
-
-        for (Piece piece : source.pieces()) {
-            copies.add(piece.clonePiece());
-        }
-
-        return new MoveContext(source.board(), copies);
     }
 
     private static void orderCapturesFirst(MoveContext context, List<RootMove> moves) {
