@@ -1,0 +1,40 @@
+Project Statement of Meanimax Chessbot.
+
+The main algorithms used for this chess bot is Alpha Beta Pruning on Minimax, Meanimax, Maximin, or Bogomax, using
+Iterative Deepening to be as efficient as possible. This means that it starts at a search depth of 1, and finds the
+best move depending on the goal type it has. It then uses the best order of this depth to search at depth 2, and it
+starts with the best so it can prune as much as possible using Alpha Beta Pruning. Even though this seems counter intuitive,
+this helps search relevant moves first, and doesn't limit it to a certain depth.
+
+depth = 1;
+while (time hasnt run out yet){
+    search(depth);
+
+    score which move from search is best depending on Selected AI;
+
+    depth++;
+}
+
+Minimax - A chess bot that always looks to maximize it's own score, and minimize your score.
+
+Meanimax - A chess bot that always tries to end up in a draw.
+
+Maximin - A chess bot that minimizes it's own score, and maximizes your score.
+
+Bogomax - A chess bot with severe tunnel vision. It has a list of possible moves. It will pick a move at random, score it,
+and add all new moves it can go from there to the same list. It then picks another random move from that list.
+
+Overall, it has plenty of strengths and weaknesses. Every time I play Minimax against the bot, I lose. However, on Meanimax,
+it sometimes messes up, and checkmates the player if it is scared it will lose by too much if it doesnt. The bots can also
+fall for traps, but it would take a lot of skill to pull them off. Lastly, the bots are greedy, and given the same amount of
+time, they will always try to do the very best move, which often makes the games against it feel repetitive. Even though
+it can beat me, it loses against the best chess bots, though of course it does. The best chess bot ever is named Stockfish,
+and it has a large team of around 900 contributors across 18 years.
+
+As fun as it is to make a chess bot, there are ethical concerns about some of them too. On Chess.com, there are lots of
+cases of cheaters who just use stockfish to win easily and automatically. There are also people who do this in real life,
+and even though it is just a game of chess, it can have an impact on a lot of people, and it takes away the human element
+of it. It falls under the Deception category, and it is not very honest or fair. This chess bot must only be used against
+other chess bots, or people that specifically want to fight a chess bot. I mostly avoid this problem because Meanimax
+is not a registered bot on chess.com, and it does not use the FEN string communication that the standard chess bot rules
+says, so it is more of it's own fun little application.

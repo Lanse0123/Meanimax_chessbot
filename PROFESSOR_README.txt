@@ -31,4 +31,7 @@ could not figure out how to fix this. That instead uses the World War Chess win 
 Throughout the rest of the code outside the "ai" and "move" folders, James Felder helped with the World War Chess side,
 but did NOT help or participate for this final project, and no outside help was used during the final project creation.
 
+Credits: WWC, Sebastian Lague yt video for giving lots of ideas:
+https://www.youtube.com/watch?v=_vqlIPDR2TU
+
 TLDR; main files for final project is NPC, MoveContext, and maybe LegalMoveDetector
